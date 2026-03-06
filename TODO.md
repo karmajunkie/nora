@@ -41,26 +41,26 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Nora is a multi-user system with equal-access household members. Each user needs their own account with independent OAuth tokens, preferences, and phone number mapping. Use `mix phx.gen.auth` as the foundation.
 
 **Requirements:**
-- [ ] Run `mix phx.gen.auth Accounts User users` for auth scaffolding
-- [ ] Extend the `users` schema with: `phone_number`, `role` (default: `"member"`), `briefing_time` (default: `"06:30"`), `timezone`
-- [ ] Create `Nora.Accounts` context functions: `get_user_by_phone/1`, `list_household_users/0`
-- [ ] Add phone number uniqueness constraint
-- [ ] Build a simple registration flow (limited to household members, not public signup)
-- [ ] Add session-based auth for the LiveView dashboard
+- [x] Run `mix phx.gen.auth Accounts User users` for auth scaffolding
+- [x] Extend the `users` schema with: `phone_number`, `role` (default: `"member"`), `briefing_time` (default: `"06:30"`), `timezone`
+- [x] Create `Nora.Accounts` context functions: `get_user_by_phone/1`, `list_household_users/0`
+- [x] Add phone number uniqueness constraint
+- [x] Build a simple registration flow (limited to household members, not public signup)
+- [x] Add session-based auth for the LiveView dashboard
 
 **Testing:**
-- [ ] Can create a user with phone number, email, and password
-- [ ] `get_user_by_phone/1` returns the correct user
-- [ ] Phone number uniqueness is enforced at the DB level
-- [ ] Login/logout works via the web interface
-- [ ] Two separate users can be created and authenticated independently
+- [x] Can create a user with phone number, email, and password
+- [x] `get_user_by_phone/1` returns the correct user
+- [x] Phone number uniqueness is enforced at the DB level
+- [x] Login/logout works via the web interface
+- [x] Two separate users can be created and authenticated independently
 
 **Playwright:**
-- [ ] Registration flow creates a new user and lands on dashboard
-- [ ] Login with valid credentials reaches dashboard
-- [ ] Login with invalid credentials shows error
-- [ ] Logout returns to login page
-- [ ] Unauthenticated visit to `/dashboard` redirects to login
+- [x] Registration flow creates a new user and lands on dashboard
+- [x] Login with valid credentials reaches dashboard
+- [x] Login with invalid credentials shows error
+- [x] Logout returns to login page
+- [x] Unauthenticated visit to `/dashboard` redirects to login
 
 ---
 

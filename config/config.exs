@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :nora, :scopes,
+  user: [
+    default: true,
+    module: Nora.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :id,
+    schema_table: :users,
+    test_data_fixture: Nora.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :nora,
   ecto_repos: [Nora.Repo],
   generators: [timestamp_type: :utc_datetime],
@@ -55,6 +68,9 @@ config :tailwind,
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
+
+# Configures Swoosh for email delivery
+config :nora, Nora.Mailer, adapter: Swoosh.Adapters.Local
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
