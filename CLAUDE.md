@@ -216,7 +216,8 @@ When starting work on a TODO item from `TODO.md`:
 3. Implement to make tests pass
 4. Add `@moduledoc`, `@doc`, and `@spec` to all new modules and public functions
 5. Run `mix format`, `mix credo --strict`, `mix test`
-6. Check the box in `TODO.md`
+6. Add a test in the `qa` folder using playwright headless as the test harness.
+7. Check the box in `TODO.md`
 
 ## Things to Watch Out For
 
