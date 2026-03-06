@@ -12,7 +12,7 @@ export default defineConfig({
     headless: true,
   },
   webServer: {
-    command: 'MIX_ENV=dev PORT=4002 mix phx.server',
+    command: 'MIX_ENV=dev PORT=4002 mix ecto.migrate && MIX_ENV=dev PORT=4002 mix phx.server',
     port: 4002,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,

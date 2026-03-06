@@ -90,3 +90,6 @@ config :swoosh, :api_client, false
 
 # Twilio SMS — use real provider in dev, but credentials come from runtime.exs
 config :nora, :sms_provider, Nora.Channels.SMS.Twilio
+
+# LLM — use static mock in dev unless overridden in runtime.exs
+config :nora, :llm_provider, Nora.LLM.Mock

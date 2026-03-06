@@ -210,28 +210,28 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Create the shell of the LiveView dashboard. For Layer 1, it just shows the user's conversation history and a text input to chat with Nora via the web. Full dashboard sections come in later layers.
 
 **Requirements:**
-- [ ] Create `NoraWeb.DashboardLive` as the main authenticated LiveView
-- [ ] Show the current user's recent conversations
-- [ ] Text input to send a message to Nora (processed via Orchestrator)
-- [ ] Real-time response display via LiveView (no page refresh)
-- [ ] Store conversations with channel `:web`
-- [ ] Navigation shell for future sections (placeholders for: Today, Meals, Family, Approvals, History, Preferences)
-- [ ] Show configurable assistant name in the header
-- [ ] Mobile-responsive layout
+- [x] Create `NoraWeb.DashboardLive` as the main authenticated LiveView
+- [x] Show the current user's recent conversations
+- [x] Text input to send a message to Nora (processed via Orchestrator)
+- [x] Real-time response display via LiveView (no page refresh)
+- [x] Store conversations with channel `:web`
+- [x] Navigation shell for future sections (placeholders for: Today, Meals, Family, Approvals, History, Preferences)
+- [x] Show configurable assistant name in the header
+- [x] Mobile-responsive layout
 
 **Testing:**
-- [ ] Dashboard loads when authenticated
-- [ ] Unauthenticated access redirects to login
-- [ ] Sending a message via the text input shows the assistant's response in real-time
-- [ ] Conversation history displays correctly
-- [ ] Navigation links are present (even if they go to placeholder pages)
+- [x] Dashboard loads when authenticated
+- [x] Unauthenticated access redirects to login
+- [x] Sending a message via the text input shows the assistant's response in real-time
+- [x] Conversation history displays correctly
+- [x] Navigation links are present (even if they go to placeholder pages)
 
 **Playwright:**
-- [ ] Authenticated user sees dashboard with conversation history
-- [ ] Typing a message and submitting shows the assistant's response without page reload
-- [ ] Navigation shell has links for all planned sections
-- [ ] Dashboard is usable on mobile viewport (375px width)
-- [ ] Unauthenticated access redirects to login
+- [x] Authenticated user sees dashboard with conversation history
+- [x] Typing a message and submitting shows the assistant's response without page reload
+- [x] Navigation shell has links for all planned sections
+- [x] Dashboard is usable on mobile viewport (375px width)
+- [x] Unauthenticated access redirects to login
 
 ---
 
