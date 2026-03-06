@@ -12,7 +12,7 @@ defmodule Nora.Orchestrator.Orchestrator do
 
   alias Nora.Config
   alias Nora.LLM
-  alias Nora.Orchestrator.{Intent, Response}
+  alias Nora.Orchestrator.{Intent, Response, Router}
   alias Nora.Privacy.Engine, as: PrivacyEngine
 
   require Logger
@@ -79,19 +79,49 @@ defmodule Nora.Orchestrator.Orchestrator do
 
     case LLM.parse_intent(text) do
       {:ok, %Intent{} = intent} ->
-        reply = generate_reply(text, intent, context)
-        filtered_reply = PrivacyEngine.filter_response(reply, user_id, user_id)
-        update_context(state, user_id, text, filtered_reply)
-
-        %Response{
-          text: filtered_reply,
-          intent: intent,
-          suggested_actions: []
-        }
+        response = maybe_route_to_agent(intent, user_id, text, context, state)
+        update_context(state, user_id, text, response.text)
+        response
 
       {:error, reason} ->
         Logger.warning("LLM parse_intent failed: #{inspect(reason)}")
         fallback_response()
+    end
+  end
+
+  defp maybe_route_to_agent(intent, user_id, text, context, _state) do
+    if should_route?(intent) do
+      route_to_agent(intent, user_id)
+    else
+      reply = generate_reply(text, intent, context)
+      filtered_reply = PrivacyEngine.filter_response(reply, user_id, user_id)
+
+      %Response{
+        text: filtered_reply,
+        intent: intent,
+        suggested_actions: []
+      }
+    end
+  end
+
+  defp should_route?(%Intent{context_needed: true}), do: false
+  defp should_route?(%Intent{confidence: c}) when c < @low_confidence_threshold, do: false
+
+  defp should_route?(%Intent{domain: domain}) do
+    Map.has_key?(Router.available_agents(), domain)
+  end
+
+  defp route_to_agent(intent, user_id) do
+    case Router.route(intent, user_id) do
+      {:ok, response} ->
+        response
+
+      {:error, :not_routable} ->
+        %Response{
+          text: fallback_text(),
+          intent: intent,
+          suggested_actions: []
+        }
     end
   end
 

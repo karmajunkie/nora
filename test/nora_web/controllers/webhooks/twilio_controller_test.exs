@@ -81,7 +81,7 @@ defmodule NoraWeb.Webhooks.TwilioControllerTest do
       conn: conn,
       user: user
     } do
-      intent = %Intent{domain: :calendar, action: :query, confidence: 0.9}
+      intent = %Intent{domain: :general, action: :chat, confidence: 0.9}
 
       Nora.LLM.MockProvider
       |> expect(:parse_intent, fn _text, _opts -> {:ok, intent} end)

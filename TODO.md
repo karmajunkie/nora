@@ -422,20 +422,20 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Now that agents exist, the Orchestrator needs to route parsed intents to the correct agent and handle the response/approval cycle.
 
 **Requirements:**
-- [ ] Update Orchestrator to maintain a registry of available agents and their domains
-- [ ] Route `domain: :calendar` intents to `Nora.Calendar.Agent`
-- [ ] Route `domain: :task` intents to `Nora.Tasks.Agent`
-- [ ] Handle the approval lifecycle: agent proposes -> ApprovalManager sends -> user responds -> agent executes
-- [ ] Support multi-step flows: "Schedule a meeting with Sarah" -> Orchestrator asks for time -> user responds -> Calendar Agent creates
-- [ ] Handle `target_user: :partner` for delegation requests
-- [ ] Error handling: if an agent is down, respond gracefully
+- [x] Update Orchestrator to maintain a registry of available agents and their domains
+- [x] Route `domain: :calendar` intents to `Nora.Calendar.Agent`
+- [x] Route `domain: :task` intents to `Nora.Tasks.Agent`
+- [x] Handle the approval lifecycle: agent proposes -> ApprovalManager sends -> user responds -> agent executes
+- [x] Support multi-step flows: "Schedule a meeting with Sarah" -> Orchestrator asks for time -> user responds -> Calendar Agent creates
+- [x] Handle `target_user: :partner` for delegation requests
+- [x] Error handling: if an agent is down, respond gracefully
 
 **Testing:**
-- [ ] "Schedule a meeting tomorrow at 2pm" routes to Calendar Agent
-- [ ] "Add buy groceries to my todo list" routes to Task Agent
-- [ ] "Ask [partner] to pick up Jake" routes to Task Agent with delegation
-- [ ] Multi-step flows maintain context across messages
-- [ ] Agent failures produce friendly error messages, not crashes
+- [x] "Schedule a meeting tomorrow at 2pm" routes to Calendar Agent
+- [x] "Add buy groceries to my todo list" routes to Task Agent
+- [x] "Ask [partner] to pick up Jake" routes to Task Agent with delegation
+- [x] Multi-step flows maintain context across messages
+- [x] Agent failures produce friendly error messages, not crashes
 
 ---
 

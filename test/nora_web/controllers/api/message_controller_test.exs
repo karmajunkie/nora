@@ -22,7 +22,7 @@ defmodule NoraWeb.API.MessageControllerTest do
 
   describe "POST /api/messages" do
     test "returns 200 with response for valid request", %{conn: conn, token: token} do
-      intent = %Intent{domain: :calendar, action: :query, confidence: 0.9}
+      intent = %Intent{domain: :general, action: :chat, confidence: 0.9}
 
       Nora.LLM.MockProvider
       |> expect(:parse_intent, fn _text, _opts -> {:ok, intent} end)
@@ -32,13 +32,13 @@ defmodule NoraWeb.API.MessageControllerTest do
         conn
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("content-type", "application/json")
-        |> post("/api/messages", %{"text" => "What's on my calendar?"})
+        |> post("/api/messages", %{"text" => "What's going on today?"})
 
       assert %{"response" => "Here's your schedule.", "intent" => intent_json} =
                json_response(conn, 200)
 
-      assert intent_json["domain"] == "calendar"
-      assert intent_json["action"] == "query"
+      assert intent_json["domain"] == "general"
+      assert intent_json["action"] == "chat"
     end
 
     test "returns 401 for invalid token", %{conn: conn} do

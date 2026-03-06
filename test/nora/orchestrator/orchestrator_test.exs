@@ -37,62 +37,62 @@ defmodule Nora.Orchestrator.OrchestratorTest do
   describe "process_message/4" do
     test "returns a response with parsed intent", %{orchestrator: pid, user: user} do
       intent = %Intent{
-        domain: :calendar,
-        action: :create,
-        entities: %{title: "Dentist"},
+        domain: :general,
+        action: :chat,
+        entities: %{topic: "weather"},
         confidence: 0.95,
-        raw_text: "Schedule a dentist appointment"
+        raw_text: "What's the weather like?"
       }
 
       Nora.LLM.MockProvider
       |> expect(:parse_intent, fn _text, _opts -> {:ok, intent} end)
       |> expect(:chat, fn _text, _opts ->
-        {:ok, "I'll help you schedule a dentist appointment."}
+        {:ok, "It looks like a sunny day today!"}
       end)
 
       assert {:ok, %Response{} = response} =
-               Orchestrator.process_message(pid, user.id, "Schedule a dentist appointment", :web)
+               Orchestrator.process_message(pid, user.id, "What's the weather like?", :web)
 
-      assert response.text == "I'll help you schedule a dentist appointment."
-      assert response.intent.domain == :calendar
+      assert response.text == "It looks like a sunny day today!"
+      assert response.intent.domain == :general
       assert response.intent.confidence == 0.95
     end
 
     test "maintains conversation context across messages", %{orchestrator: pid, user: user} do
       intent1 = %Intent{
-        domain: :calendar,
-        action: :create,
+        domain: :general,
+        action: :chat,
         confidence: 0.9,
-        raw_text: "Schedule a meeting"
+        raw_text: "Tell me about the weather"
       }
 
       intent2 = %Intent{
-        domain: :calendar,
-        action: :create,
+        domain: :general,
+        action: :chat,
         confidence: 0.9,
-        raw_text: "Make it at 3pm"
+        raw_text: "And tomorrow?"
       }
 
       Nora.LLM.MockProvider
-      |> expect(:parse_intent, fn "Schedule a meeting", _opts -> {:ok, intent1} end)
+      |> expect(:parse_intent, fn "Tell me about the weather", _opts -> {:ok, intent1} end)
       |> expect(:chat, fn _text, opts ->
         # First call should have no prior context
         context = Keyword.get(opts, :context, [])
         assert context == []
-        {:ok, "I'll schedule a meeting. What time?"}
+        {:ok, "It's sunny today!"}
       end)
-      |> expect(:parse_intent, fn "Make it at 3pm", _opts -> {:ok, intent2} end)
+      |> expect(:parse_intent, fn "And tomorrow?", _opts -> {:ok, intent2} end)
       |> expect(:chat, fn _text, opts ->
         # Second call should have prior context
         context = Keyword.get(opts, :context, [])
         assert length(context) == 2
-        {:ok, "Got it, scheduling for 3pm."}
+        {:ok, "Tomorrow looks rainy."}
       end)
 
-      {:ok, _} = Orchestrator.process_message(pid, user.id, "Schedule a meeting", :web)
-      {:ok, response2} = Orchestrator.process_message(pid, user.id, "Make it at 3pm", :web)
+      {:ok, _} = Orchestrator.process_message(pid, user.id, "Tell me about the weather", :web)
+      {:ok, response2} = Orchestrator.process_message(pid, user.id, "And tomorrow?", :web)
 
-      assert response2.text == "Got it, scheduling for 3pm."
+      assert response2.text == "Tomorrow looks rainy."
     end
 
     test "low-confidence intents trigger clarification", %{orchestrator: pid, user: user} do

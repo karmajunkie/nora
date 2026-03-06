@@ -20,10 +20,10 @@ defmodule Nora.Orchestrator.OrchestratorPrivacyTest do
   describe "privacy integration" do
     test "responses pass through privacy filtering", %{orchestrator: pid, user: user} do
       intent = %Intent{
-        domain: :calendar,
-        action: :query,
+        domain: :general,
+        action: :chat,
         confidence: 0.9,
-        raw_text: "What's on my calendar?"
+        raw_text: "Tell me about my day"
       }
 
       Nora.LLM.MockProvider
@@ -33,7 +33,7 @@ defmodule Nora.Orchestrator.OrchestratorPrivacyTest do
       end)
 
       assert {:ok, %Response{} = response} =
-               Orchestrator.process_message(pid, user.id, "What's on my calendar?", :web)
+               Orchestrator.process_message(pid, user.id, "Tell me about my day", :web)
 
       # Response should still be returned (owner asking about own data)
       assert is_binary(response.text)
