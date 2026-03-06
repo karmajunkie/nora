@@ -311,20 +311,20 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Multiple agents (Calendar, Email, Asana) need OAuth 2.0 tokens. This step creates a shared OAuth infrastructure — token storage, refresh logic, and the Google OAuth web flow — so agents can focus on their domain logic.
 
 **Requirements:**
-- [ ] Create `user_oauth_tokens` table: `user_id`, `provider` (google/asana), `access_token`, `refresh_token`, `token_type`, `expires_at`, `scopes` (jsonb)
-- [ ] Write `Nora.Accounts.OAuthToken` schema with changeset and encryption for sensitive fields
-- [ ] Implement `Nora.Accounts.get_oauth_token/2` — returns the token for a user + provider, auto-refreshes if expired
-- [ ] Implement `Nora.Accounts.store_oauth_token/3` — upserts a token after OAuth callback
-- [ ] Implement Google OAuth 2.0 web flow: `NoraWeb.OAuthController` with `authorize/2` and `callback/2`
-- [ ] Request scopes: `calendar` and `gmail.readonly` for Google
-- [ ] Token refresh via `Req` when `expires_at` is past
+- [x] Create `user_oauth_tokens` table: `user_id`, `provider` (google/asana), `access_token`, `refresh_token`, `token_type`, `expires_at`, `scopes` (jsonb)
+- [x] Write `Nora.Accounts.OAuthToken` schema with changeset and encryption for sensitive fields
+- [x] Implement `Nora.Accounts.get_oauth_token/2` — returns the token for a user + provider, auto-refreshes if expired
+- [x] Implement `Nora.Accounts.store_oauth_token/3` — upserts a token after OAuth callback
+- [x] Implement Google OAuth 2.0 web flow: `NoraWeb.OAuthController` with `authorize/2` and `callback/2`
+- [x] Request scopes: `calendar` and `gmail.readonly` for Google
+- [x] Token refresh via `Req` when `expires_at` is past
 
 **Testing:**
-- [ ] OAuth tokens can be stored and retrieved per user + provider
-- [ ] Expired tokens trigger automatic refresh (mock the refresh HTTP call)
-- [ ] Token refresh updates the stored token in the database
-- [ ] OAuth callback stores the token correctly
-- [ ] Multiple providers can coexist for the same user (Google + Asana)
+- [x] OAuth tokens can be stored and retrieved per user + provider
+- [x] Expired tokens trigger automatic refresh (mock the refresh HTTP call)
+- [x] Token refresh updates the stored token in the database
+- [x] OAuth callback stores the token correctly
+- [x] Multiple providers can coexist for the same user (Google + Asana)
 
 ---
 

@@ -10,7 +10,7 @@ defmodule Nora.Accounts do
 
   alias Nora.Repo
 
-  alias Nora.Accounts.{User, UserNotifier, UserToken}
+  alias Nora.Accounts.{OAuthToken, User, UserNotifier, UserToken}
 
   # ── Database getters ────────────────────────────────────────
 
@@ -273,7 +273,99 @@ defmodule Nora.Accounts do
     :ok
   end
 
+  # ── OAuth tokens ──────────────────────────────────────────────
+
+  @doc """
+  Gets the OAuth token for a user and provider.
+
+  If the token is expired and a refresh token is available, it will
+  automatically refresh the token via the configured OAuthHTTP module.
+
+  Returns `{:ok, token}` or `{:error, reason}`.
+  """
+  @spec get_oauth_token(integer(), atom()) :: {:ok, OAuthToken.t()} | {:error, term()}
+  def get_oauth_token(user_id, provider) do
+    case Repo.get_by(OAuthToken, user_id: user_id, provider: provider) do
+      nil ->
+        {:error, :not_found}
+
+      token ->
+        if OAuthToken.expired?(token) do
+          refresh_oauth_token(token)
+        else
+          {:ok, token}
+        end
+    end
+  end
+
+  @doc """
+  Gets the OAuth token for a user and provider.
+
+  Raises if the token is not found. Does not auto-refresh.
+  """
+  @spec get_oauth_token!(integer(), atom()) :: OAuthToken.t()
+  def get_oauth_token!(user_id, provider) do
+    Repo.get_by!(OAuthToken, user_id: user_id, provider: provider)
+  end
+
+  @doc """
+  Stores (upserts) an OAuth token for a user and provider.
+
+  If a token already exists for the user + provider combination,
+  it is updated. Otherwise a new token is created.
+  """
+  @spec store_oauth_token(integer(), atom(), map()) ::
+          {:ok, OAuthToken.t()} | {:error, Ecto.Changeset.t()}
+  def store_oauth_token(user_id, provider, attrs) do
+    attrs =
+      attrs
+      |> Map.put(:user_id, user_id)
+      |> Map.put(:provider, provider)
+
+    case Repo.get_by(OAuthToken, user_id: user_id, provider: provider) do
+      nil ->
+        %OAuthToken{}
+        |> OAuthToken.changeset(attrs)
+        |> Repo.insert()
+
+      existing ->
+        existing
+        |> OAuthToken.changeset(attrs)
+        |> Repo.update()
+    end
+  end
+
   # ── Private ─────────────────────────────────────────────────
+
+  defp refresh_oauth_token(%OAuthToken{refresh_token: nil}) do
+    {:error, :no_refresh_token}
+  end
+
+  defp refresh_oauth_token(%OAuthToken{} = token) do
+    oauth_http = Application.get_env(:nora, :oauth_http, Nora.Accounts.OAuthHTTPClient)
+
+    case oauth_http.refresh_token(token.provider, token.refresh_token) do
+      {:ok, response} ->
+        expires_at =
+          DateTime.utc_now()
+          |> DateTime.add(response[:expires_in] || 3600, :second)
+          |> DateTime.truncate(:second)
+
+        update_attrs = %{
+          access_token: response.access_token,
+          refresh_token: response[:refresh_token] || token.refresh_token,
+          token_type: response[:token_type] || token.token_type,
+          expires_at: expires_at
+        }
+
+        token
+        |> OAuthToken.changeset(update_attrs)
+        |> Repo.update()
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 
   defp update_user_and_delete_all_tokens(changeset) do
     Repo.transact(fn ->

@@ -75,6 +75,15 @@ config :nora, Nora.Mailer, adapter: Swoosh.Adapters.Local
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# OAuth encryption key for encrypting tokens at rest
+# In production, set via environment variable
+config :nora, :oauth_encryption_key, :crypto.strong_rand_bytes(32)
+
+# Google OAuth config (override in prod with real values)
+config :nora, :google_oauth,
+  client_id: "",
+  client_secret: ""
+
 # Configure Oban for background job processing
 config :nora, Oban,
   engine: Oban.Engines.Lite,

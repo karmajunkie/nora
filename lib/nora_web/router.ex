@@ -73,6 +73,9 @@ defmodule NoraWeb.Router do
     get "/users/settings", UserSettingsController, :edit
     put "/users/settings", UserSettingsController, :update
     get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
+
+    get "/oauth/:provider/authorize", OAuthController, :authorize
+    get "/oauth/:provider/callback", OAuthController, :callback
   end
 
   scope "/", NoraWeb do
