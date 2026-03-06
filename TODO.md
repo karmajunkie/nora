@@ -333,21 +333,21 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Build the Calendar Agent's data layer and conflict detection first, independent of the Google Calendar API. This lets us TDD the core scheduling logic against the local SQLite cache.
 
 **Requirements:**
-- [ ] Implement `Nora.Calendar.Agent` as a GenServer (started in supervision tree)
-- [ ] Create `events` table: `user_id`, `google_id`, `title`, `start_time`, `end_time`, `location`, `attendees` (jsonb), `recurrence`, `privacy_tier` (default: `:strategic`), `synced_at`
-- [ ] Write `Nora.Calendar.Event` schema with changeset and validations
-- [ ] Implement `Nora.Calendar` context module with query functions: `list_events/3` (user, start_date, end_date), `get_event/1`, `create_event/1`, `update_event/2`
-- [ ] `query_events/2` public API on the Agent — query local cache for events in a date range
-- [ ] `detect_conflicts/3` — check for overlapping events across both users and family members
-- [ ] Privacy: work calendar events return as "busy" for non-owner via Privacy Engine
+- [x] Implement `Nora.Calendar.Agent` as a GenServer (started in supervision tree)
+- [x] Create `events` table: `user_id`, `google_id`, `title`, `start_time`, `end_time`, `location`, `attendees` (jsonb), `recurrence`, `privacy_tier` (default: `:strategic`), `synced_at`
+- [x] Write `Nora.Calendar.Event` schema with changeset and validations
+- [x] Implement `Nora.Calendar` context module with query functions: `list_events/3` (user, start_date, end_date), `get_event/1`, `create_event/1`, `update_event/2`
+- [x] `query_events/2` public API on the Agent — query local cache for events in a date range
+- [x] `detect_conflicts/3` — check for overlapping events across both users and family members
+- [x] Privacy: work calendar events return as "busy" for non-owner via Privacy Engine
 
 **Testing:**
-- [ ] Events can be created, queried, and updated in the local cache
-- [ ] `query_events/2` returns events within the date range for the given user
-- [ ] `detect_conflicts/3` catches overlapping events for the same user
-- [ ] Cross-user conflict detection works (User A's event overlaps with User B's)
-- [ ] Privacy: work calendar events are redacted to "busy" for the other user
-- [ ] Events outside the queried range are not returned
+- [x] Events can be created, queried, and updated in the local cache
+- [x] `query_events/2` returns events within the date range for the given user
+- [x] `detect_conflicts/3` catches overlapping events for the same user
+- [x] Cross-user conflict detection works (User A's event overlaps with User B's)
+- [x] Privacy: work calendar events are redacted to "busy" for the other user
+- [x] Events outside the queried range are not returned
 
 ---
 
