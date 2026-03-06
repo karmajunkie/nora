@@ -15,6 +15,7 @@ defmodule Nora.Application do
       {DNSCluster, query: Application.get_env(:nora, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Nora.PubSub},
       # Domain agents and orchestrator
+      Nora.Approval.Manager,
       Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint

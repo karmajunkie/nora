@@ -268,21 +268,21 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** The ApprovalManager handles the proposal-approve-execute lifecycle. This step covers the core GenServer, creating approvals, formatting SMS proposals, and handling approve/reject responses.
 
 **Requirements:**
-- [ ] Implement `Nora.Approval.Manager` as a GenServer
-- [ ] `request_approval/5` — agent name, user_id, action_type, payload, callback_fn -> creates approval record, sends SMS
-- [ ] Format SMS with numbered options (1=Approve, 2=Modify, 3=Cancel, 4=Pass to partner)
-- [ ] `handle_response/2` — process user's SMS reply (1 or 3)
-- [ ] On approval: execute the callback function with the payload
-- [ ] On rejection: update status to `:rejected`, send acknowledgment
-- [ ] `pending_for_user/1` — list pending approvals for a user
-- [ ] Track approval history for the Learning Engine
+- [x] Implement `Nora.Approval.Manager` as a GenServer
+- [x] `request_approval/5` — agent name, user_id, action_type, payload, callback_fn -> creates approval record, sends SMS
+- [x] Format SMS with numbered options (1=Approve, 2=Modify, 3=Cancel, 4=Pass to partner)
+- [x] `handle_response/2` — process user's SMS reply (1 or 3)
+- [x] On approval: execute the callback function with the payload
+- [x] On rejection: update status to `:rejected`, send acknowledgment
+- [x] `pending_for_user/1` — list pending approvals for a user
+- [x] Track approval history for the Learning Engine
 
 **Testing:**
-- [ ] Creating an approval sends an SMS to the correct user
-- [ ] Reply "1" triggers the approval callback and updates status to `:approved`
-- [ ] Reply "3" triggers rejection and updates status to `:rejected`
-- [ ] Approval state transitions are correct (pending -> approved/rejected)
-- [ ] `pending_for_user/1` returns only pending approvals for the given user
+- [x] Creating an approval sends an SMS to the correct user
+- [x] Reply "1" triggers the approval callback and updates status to `:approved`
+- [x] Reply "3" triggers rejection and updates status to `:rejected`
+- [x] Approval state transitions are correct (pending -> approved/rejected)
+- [x] `pending_for_user/1` returns only pending approvals for the given user
 
 ---
 
