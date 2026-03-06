@@ -29,6 +29,46 @@ defmodule Nora.AccountsTest do
     end
   end
 
+  describe "generate_api_token/1" do
+    test "generates a unique API token for a user" do
+      user = user_fixture()
+      assert is_nil(user.api_token)
+
+      {:ok, token, updated_user} = Accounts.generate_api_token(user)
+
+      assert is_binary(token)
+      assert byte_size(token) > 0
+      assert updated_user.api_token == token
+    end
+
+    test "replaces existing token on regeneration" do
+      user = user_fixture()
+      {:ok, token1, _} = Accounts.generate_api_token(user)
+      {:ok, token2, _} = Accounts.generate_api_token(user)
+
+      refute token1 == token2
+    end
+  end
+
+  describe "get_user_by_api_token/1" do
+    test "returns user with valid token" do
+      user = user_fixture()
+      {:ok, token, _} = Accounts.generate_api_token(user)
+
+      found = Accounts.get_user_by_api_token(token)
+      assert found.id == user.id
+    end
+
+    test "returns nil for invalid token" do
+      refute Accounts.get_user_by_api_token("nonexistent")
+    end
+
+    test "returns nil for nil or empty token" do
+      refute Accounts.get_user_by_api_token(nil)
+      refute Accounts.get_user_by_api_token("")
+    end
+  end
+
   describe "get_user_by_email_and_password/2" do
     test "does not return the user if the email does not exist" do
       refute Accounts.get_user_by_email_and_password("unknown@example.com", "hello world!")

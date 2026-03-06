@@ -56,6 +56,33 @@ defmodule Nora.Accounts do
     Repo.all(User)
   end
 
+  @doc """
+  Gets a user by API token.
+  """
+  @spec get_user_by_api_token(String.t()) :: User.t() | nil
+  def get_user_by_api_token(token) when is_binary(token) and byte_size(token) > 0 do
+    Repo.get_by(User, api_token: token)
+  end
+
+  def get_user_by_api_token(_), do: nil
+
+  @doc """
+  Generates a unique API token for the given user.
+
+  Returns `{:ok, token, updated_user}` on success.
+  """
+  @spec generate_api_token(User.t()) :: {:ok, String.t(), User.t()} | {:error, Ecto.Changeset.t()}
+  def generate_api_token(%User{} = user) do
+    token = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
+
+    case user
+         |> Ecto.Changeset.change(api_token: token)
+         |> Repo.update() do
+      {:ok, updated_user} -> {:ok, token, updated_user}
+      {:error, changeset} -> {:error, changeset}
+    end
+  end
+
   # ── User registration ──────────────────────────────────────
 
   @doc """

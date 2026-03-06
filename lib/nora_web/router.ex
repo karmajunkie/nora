@@ -17,16 +17,22 @@ defmodule NoraWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :api_auth do
+    plug NoraWeb.Plugs.APIAuth
+    plug NoraWeb.Plugs.RateLimiter
+  end
+
   scope "/", NoraWeb do
     pipe_through :browser
 
     get "/", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", NoraWeb do
-  #   pipe_through :api
-  # end
+  scope "/api", NoraWeb.API do
+    pipe_through [:api, :api_auth]
+
+    post "/messages", MessageController, :create
+  end
 
   # Enable LiveDashboard in development
   if Application.compile_env(:nora, :dev_routes) do

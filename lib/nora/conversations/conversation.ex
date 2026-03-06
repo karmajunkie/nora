@@ -17,7 +17,7 @@ defmodule Nora.Conversations.Conversation do
   schema "conversations" do
     belongs_to :user, User
 
-    field :channel, Ecto.Enum, values: [:sms, :voice, :web]
+    field :channel, Ecto.Enum, values: [:sms, :voice, :web, :api]
     field :direction, Ecto.Enum, values: [:inbound, :outbound]
     field :content, :string
     field :intent, :map

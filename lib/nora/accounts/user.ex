@@ -23,6 +23,7 @@ defmodule Nora.Accounts.User do
     field :role, :string, default: "member"
     field :briefing_time, :string, default: "06:30"
     field :timezone, :string, default: "America/New_York"
+    field :api_token, :string
 
     timestamps(type: :utc_datetime)
   end

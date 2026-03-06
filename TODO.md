@@ -159,22 +159,22 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** The iPhone action button shortcut sends text (Layer 1) or audio (Layer 5) to this endpoint. For now, accept text input, process it through the Orchestrator, and return a response.
 
 **Requirements:**
-- [ ] Create `NoraWeb.API.MessageController` with `create/2` action
-- [ ] Accept JSON body: `{"text": "...", "user_token": "..."}`
-- [ ] Authenticate the user via a bearer token (simple API token per user, stored in the users table)
-- [ ] Pass the message to the Orchestrator
-- [ ] Return JSON response: `{"response": "...", "intent": {...}}`
-- [ ] Store the conversation (inbound + outbound) in the `conversations` table
-- [ ] Add rate limiting (basic, per-user)
-- [ ] Document the API endpoint for Shortcut configuration
+- [x] Create `NoraWeb.API.MessageController` with `create/2` action
+- [x] Accept JSON body: `{"text": "...", "user_token": "..."}`
+- [x] Authenticate the user via a bearer token (simple API token per user, stored in the users table)
+- [x] Pass the message to the Orchestrator
+- [x] Return JSON response: `{"response": "...", "intent": {...}}`
+- [x] Store the conversation (inbound + outbound) in the `conversations` table
+- [x] Add rate limiting (basic, per-user)
+- [x] Document the API endpoint for Shortcut configuration
 
 **Testing:**
-- [ ] POST to `/api/messages` with valid token returns 200 with response
-- [ ] Invalid token returns 401
-- [ ] Missing text field returns 422
-- [ ] Response includes the assistant's conversational reply
-- [ ] Conversations are persisted with correct channel (`:api`), direction, and user_id
-- [ ] Rate limiting kicks in after threshold
+- [x] POST to `/api/messages` with valid token returns 200 with response
+- [x] Invalid token returns 401
+- [x] Missing text field returns 422
+- [x] Response includes the assistant's conversational reply
+- [x] Conversations are persisted with correct channel (`:api`), direction, and user_id
+- [x] Rate limiting kicks in after threshold
 
 ---
 
