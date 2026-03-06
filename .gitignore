@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Working files
+SESSION_CONTEXT.md
+
+# Original design doc (converted to markdown in docs/)
+docs/Nora Design Spec v2.docx
+
+# Elixir/Phoenix (will be populated after scaffolding)
+/_build/
+/deps/
+/*.db
+/*.db-*
+/priv/static/assets/
+/tmp/
+erl_crash.dump
+*.ez
+
+# Node
+/assets/node_modules/
+node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
