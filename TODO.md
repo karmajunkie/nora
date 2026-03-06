@@ -88,22 +88,22 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Define the provider-agnostic LLM interface. This step focuses on the contracts, data structures, and test mock — not the real API implementations. The mock is what the Orchestrator and all tests will use.
 
 **Requirements:**
-- [ ] Define `Nora.LLM.Provider` behaviour with callbacks: `chat/2`, `parse_intent/2`
-- [ ] Define `Nora.Orchestrator.Intent` struct: `domain`, `action`, `entities` (map), `confidence` (float), `target_user`, `context_needed` (boolean), `raw_text`
-- [ ] Define `Nora.Orchestrator.Response` struct: `text`, `intent`, `approval_pending`, `suggested_actions`
-- [ ] Create `Nora.LLM` facade module that reads `config :nora, :llm_provider` and delegates
-- [ ] Create `Nora.LLM.Mock` provider for testing — returns configurable intent responses
-- [ ] Set up Mox mock: `Nora.LLM.MockProvider` for `Nora.LLM.Provider` behaviour
-- [ ] Configure test environment to use the mock provider
-- [ ] Support multi-tier model selection in config: `llm_provider` + `llm_model` for standard, `llm_triage_provider` + `llm_triage_model` for fast/cheap
+- [x] Define `Nora.LLM.Provider` behaviour with callbacks: `chat/2`, `parse_intent/2`
+- [x] Define `Nora.Orchestrator.Intent` struct: `domain`, `action`, `entities` (map), `confidence` (float), `target_user`, `context_needed` (boolean), `raw_text`
+- [x] Define `Nora.Orchestrator.Response` struct: `text`, `intent`, `approval_pending`, `suggested_actions`
+- [x] Create `Nora.LLM` facade module that reads `config :nora, :llm_provider` and delegates
+- [x] Create `Nora.LLM.Mock` provider for testing — returns configurable intent responses
+- [x] Set up Mox mock: `Nora.LLM.MockProvider` for `Nora.LLM.Provider` behaviour
+- [x] Configure test environment to use the mock provider
+- [x] Support multi-tier model selection in config: `llm_provider` + `llm_model` for standard, `llm_triage_provider` + `llm_triage_model` for fast/cheap
 
 **Testing:**
-- [ ] `Nora.LLM.parse_intent/2` delegates to the configured provider
-- [ ] `Nora.LLM.chat/2` delegates to the configured provider
-- [ ] Mock provider returns configurable responses
-- [ ] Provider can be swapped via config without code changes
-- [ ] Intent struct has correct fields and defaults
-- [ ] Response struct has correct fields and defaults
+- [x] `Nora.LLM.parse_intent/2` delegates to the configured provider
+- [x] `Nora.LLM.chat/2` delegates to the configured provider
+- [x] Mock provider returns configurable responses
+- [x] Provider can be swapped via config without code changes
+- [x] Intent struct has correct fields and defaults
+- [x] Response struct has correct fields and defaults
 
 ---
 

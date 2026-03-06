@@ -18,6 +18,22 @@ defmodule Nora.Config do
   @spec llm_provider() :: module()
   def llm_provider, do: Application.get_env(:nora, :llm_provider)
 
+  @doc "The configured LLM model name."
+  @spec llm_model() :: String.t() | nil
+  def llm_model, do: Application.get_env(:nora, :llm_model)
+
+  @doc "The configured triage LLM provider module (falls back to main provider)."
+  @spec llm_triage_provider() :: module()
+  def llm_triage_provider do
+    Application.get_env(:nora, :llm_triage_provider, llm_provider())
+  end
+
+  @doc "The configured triage LLM model name (falls back to main model)."
+  @spec llm_triage_model() :: String.t() | nil
+  def llm_triage_model do
+    Application.get_env(:nora, :llm_triage_model, llm_model())
+  end
+
   @doc "Approval timeout in seconds (default: 8 hours)."
   @spec approval_timeout() :: integer()
   def approval_timeout, do: Application.get_env(:nora, :approval_timeout, 28_800)
