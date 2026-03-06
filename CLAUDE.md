@@ -234,3 +234,5 @@ When starting work on a TODO item from `TODO.md`:
 - **Configurable name:** Use `Nora.Config.assistant_name()` instead of hardcoding "Nora" in user-facing strings
 - **SMS formatting:** Keep SMS concise. Twilio has a 1600 character limit per message.
 - **Test isolation:** Use Mox for all external service calls (Twilio, Google, Todoist, Asana, LLM, Weather API)
+
+Now load @AGENTS.md for additional guidelines
