@@ -69,17 +69,17 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Create the core database tables that all agents will use. Keep it lean for Layer 1 — just conversations, approvals, and preferences. Domain-specific tables come in later layers.
 
 **Requirements:**
-- [ ] `conversations` table: `user_id`, `channel` (sms/voice/web), `direction` (inbound/outbound), `content`, `intent` (jsonb), `timestamp`
-- [ ] `approvals` table: `user_id`, `agent`, `action_type`, `payload` (jsonb), `status` (pending/approved/modified/rejected/delegated/expired), `delegated_to` (user_id, nullable), `responded_at`, `expires_at`
-- [ ] `preferences` table: `user_id`, `category`, `key`, `value`, `confidence` (float), `updated_at`
-- [ ] Write Ecto schemas with proper associations, changesets, and validations
-- [ ] Add indexes on frequently queried columns (user_id, status, channel)
+- [x] `conversations` table: `user_id`, `channel` (sms/voice/web), `direction` (inbound/outbound), `content`, `intent` (jsonb), `timestamp`
+- [x] `approvals` table: `user_id`, `agent`, `action_type`, `payload` (jsonb), `status` (pending/approved/modified/rejected/delegated/expired), `delegated_to` (user_id, nullable), `responded_at`, `expires_at`
+- [x] `preferences` table: `user_id`, `category`, `key`, `value`, `confidence` (float), `updated_at`
+- [x] Write Ecto schemas with proper associations, changesets, and validations
+- [x] Add indexes on frequently queried columns (user_id, status, channel)
 
 **Testing:**
-- [ ] All migrations run cleanly forward and backward (`mix ecto.migrate` / `mix ecto.rollback`)
-- [ ] Schemas validate required fields
-- [ ] Associations work (e.g., `user.conversations` preload)
-- [ ] Changesets reject invalid data (bad status values, missing required fields)
+- [x] All migrations run cleanly forward and backward (`mix ecto.migrate` / `mix ecto.rollback`)
+- [x] Schemas validate required fields
+- [x] Associations work (e.g., `user.conversations` preload)
+- [x] Changesets reject invalid data (bad status values, missing required fields)
 
 ---
 
