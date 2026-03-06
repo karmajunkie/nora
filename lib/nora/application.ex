@@ -14,8 +14,8 @@ defmodule Nora.Application do
        repos: Application.fetch_env!(:nora, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:nora, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Nora.PubSub},
-      # Start a worker by calling: Nora.Worker.start_link(arg)
-      # {Nora.Worker, arg},
+      # Domain agents and orchestrator
+      Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint
     ]

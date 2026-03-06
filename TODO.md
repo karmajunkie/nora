@@ -133,24 +133,24 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** The Orchestrator is the brain — it receives all inbound messages, identifies the user, parses intent via the LLM, and routes to the appropriate agent. For Layer 1, it just parses intent and responds conversationally (no agent execution yet).
 
 **Requirements:**
-- [ ] Implement `Nora.Orchestrator.Orchestrator` as a GenServer started by the application supervisor
-- [ ] `handle_call({:process_message, user_id, text, channel}, ...)` — main entry point
-- [ ] Identify the user from `user_id`, load context
-- [ ] Call `Nora.LLM.parse_intent/2` with the text
-- [ ] Maintain conversation context in ETS (last N messages per user for multi-turn)
-- [ ] Return a `%Response{text: "...", intent: %Intent{}, suggested_actions: []}`
-- [ ] Handle low-confidence intents by asking clarifying questions
-- [ ] Handle errors gracefully — never crash, always return a friendly response
-- [ ] Personality injection: prepend system prompt with configurable personality from `Nora.Config.personality()`
-- [ ] Use configurable assistant name in all responses
+- [x] Implement `Nora.Orchestrator.Orchestrator` as a GenServer started by the application supervisor
+- [x] `handle_call({:process_message, user_id, text, channel}, ...)` — main entry point
+- [x] Identify the user from `user_id`, load context
+- [x] Call `Nora.LLM.parse_intent/2` with the text
+- [x] Maintain conversation context in ETS (last N messages per user for multi-turn)
+- [x] Return a `%Response{text: "...", intent: %Intent{}, suggested_actions: []}`
+- [x] Handle low-confidence intents by asking clarifying questions
+- [x] Handle errors gracefully — never crash, always return a friendly response
+- [x] Personality injection: prepend system prompt with configurable personality from `Nora.Config.personality()`
+- [x] Use configurable assistant name in all responses
 
 **Testing:**
-- [ ] Orchestrator starts as part of the supervision tree
-- [ ] Processing a simple message returns a response with parsed intent
-- [ ] Context is maintained across multiple messages from the same user
-- [ ] Low-confidence intents trigger clarification responses
-- [ ] Errors in LLM calls result in friendly fallback messages
-- [ ] Different users have independent conversation contexts
+- [x] Orchestrator starts as part of the supervision tree
+- [x] Processing a simple message returns a response with parsed intent
+- [x] Context is maintained across multiple messages from the same user
+- [x] Low-confidence intents trigger clarification responses
+- [x] Errors in LLM calls result in friendly fallback messages
+- [x] Different users have independent conversation contexts
 
 ---
 
