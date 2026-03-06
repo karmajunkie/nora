@@ -34,6 +34,10 @@ defmodule Nora.Config do
     Application.get_env(:nora, :llm_triage_model, llm_model())
   end
 
+  @doc "The configured SMS provider module."
+  @spec sms_provider() :: module()
+  def sms_provider, do: Application.get_env(:nora, :sms_provider)
+
   @doc "Approval timeout in seconds (default: 8 hours)."
   @spec approval_timeout() :: integer()
   def approval_timeout, do: Application.get_env(:nora, :approval_timeout, 28_800)

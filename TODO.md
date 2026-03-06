@@ -183,25 +183,25 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Twilio is the primary conversational channel for both users. Nora has one Twilio number; she identifies users by their phone number. This handles both inbound (user texts Nora) and outbound (Nora texts user).
 
 **Requirements:**
-- [ ] Define `Nora.Channels.SMSProvider` behaviour with callbacks: `send_message/3`, `validate_signature/3`
-- [ ] Implement `Nora.Channels.SMS.Twilio` using `Req` with the Twilio REST API
-- [ ] Create `Nora.Channels.SMS` facade module that reads `config :nora, :sms_provider` and delegates
-- [ ] Create `NoraWeb.Webhooks.TwilioController` to receive inbound SMS via Twilio webhook
-- [ ] Validate Twilio request signatures for security
-- [ ] On inbound: look up user by phone number, process through Orchestrator, send response back
-- [ ] On outbound: use Twilio API to send SMS to the user's phone number
-- [ ] Store all conversations (inbound and outbound) in the `conversations` table
-- [ ] Handle unknown phone numbers gracefully (ignore or respond with "I don't recognize this number")
-- [ ] Configure Twilio credentials via environment variables
-- [ ] Set up Mox mock: `Nora.Channels.MockSMS` for `Nora.Channels.SMSProvider`
+- [x] Define `Nora.Channels.SMSProvider` behaviour with callbacks: `send_message/3`, `validate_signature/3`
+- [x] Implement `Nora.Channels.SMS.Twilio` using `Req` with the Twilio REST API
+- [x] Create `Nora.Channels.SMS` facade module that reads `config :nora, :sms_provider` and delegates
+- [x] Create `NoraWeb.Webhooks.TwilioController` to receive inbound SMS via Twilio webhook
+- [x] Validate Twilio request signatures for security
+- [x] On inbound: look up user by phone number, process through Orchestrator, send response back
+- [x] On outbound: use Twilio API to send SMS to the user's phone number
+- [x] Store all conversations (inbound and outbound) in the `conversations` table
+- [x] Handle unknown phone numbers gracefully (ignore or respond with "I don't recognize this number")
+- [x] Configure Twilio credentials via environment variables
+- [x] Set up Mox mock: `Nora.Channels.MockSMS` for `Nora.Channels.SMSProvider`
 
 **Testing:**
-- [ ] Inbound webhook processes a message and returns TwiML response
-- [ ] User is correctly identified by phone number
-- [ ] Outbound `send_message/2` successfully sends via Twilio API (mock in tests)
-- [ ] Unknown phone numbers are handled without crashing
-- [ ] Conversations are persisted with correct channel (`:sms`), direction, and user_id
-- [ ] Twilio signature validation rejects forged requests
+- [x] Inbound webhook processes a message and returns TwiML response
+- [x] User is correctly identified by phone number
+- [x] Outbound `send_message/2` successfully sends via Twilio API (mock in tests)
+- [x] Unknown phone numbers are handled without crashing
+- [x] Conversations are persisted with correct channel (`:sms`), direction, and user_id
+- [x] Twilio signature validation rejects forged requests
 
 ---
 

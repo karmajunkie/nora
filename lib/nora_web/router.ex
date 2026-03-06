@@ -34,6 +34,12 @@ defmodule NoraWeb.Router do
     post "/messages", MessageController, :create
   end
 
+  scope "/webhooks", NoraWeb.Webhooks do
+    pipe_through :api
+
+    post "/twilio", TwilioController, :create
+  end
+
   # Enable LiveDashboard in development
   if Application.compile_env(:nora, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put

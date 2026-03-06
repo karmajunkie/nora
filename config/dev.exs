@@ -87,3 +87,6 @@ config :phoenix_live_view,
 
 # Disable swoosh API client in dev (use local adapter)
 config :swoosh, :api_client, false
+
+# Twilio SMS — use real provider in dev, but credentials come from runtime.exs
+config :nora, :sms_provider, Nora.Channels.SMS.Twilio

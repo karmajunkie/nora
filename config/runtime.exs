@@ -22,6 +22,14 @@ end
 
 config :nora, NoraWeb.Endpoint, http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# Twilio SMS credentials — optional in dev, required in prod
+if twilio_sid = System.get_env("TWILIO_ACCOUNT_SID") do
+  config :nora,
+    twilio_account_sid: twilio_sid,
+    twilio_auth_token: System.get_env("TWILIO_AUTH_TOKEN"),
+    twilio_phone_number: System.get_env("TWILIO_PHONE_NUMBER")
+end
+
 if config_env() == :prod do
   database_path =
     System.get_env("DATABASE_PATH") ||
