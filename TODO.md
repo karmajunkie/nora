@@ -112,19 +112,19 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Build the real LLM provider implementations. These call external APIs via `Req` and parse responses into the Intent struct. The system prompt for intent parsing should return structured JSON.
 
 **Requirements:**
-- [ ] Implement `Nora.LLM.Anthropic` module using `Req` to call Claude API
-- [ ] Implement `Nora.LLM.OpenAI` module as an alternative
-- [ ] Design the intent parsing system prompt — it should return structured JSON with domain, action, entities, and confidence
-- [ ] Handle API errors gracefully with retries and fallback responses
-- [ ] Parse LLM JSON responses into `%Nora.Orchestrator.Intent{}` structs
-- [ ] Use `Nora.Config.personality()` system prompt for `chat/2` calls
+- [x] Implement `Nora.LLM.Anthropic` module using `Req` to call Claude API
+- [x] Implement `Nora.LLM.OpenAI` module as an alternative
+- [x] Design the intent parsing system prompt — it should return structured JSON with domain, action, entities, and confidence
+- [x] Handle API errors gracefully with retries and fallback responses
+- [x] Parse LLM JSON responses into `%Nora.Orchestrator.Intent{}` structs
+- [x] Use `Nora.Config.personality()` system prompt for `chat/2` calls
 
 **Testing:**
-- [ ] `Nora.LLM.Anthropic.parse_intent/2` returns `{:ok, %Intent{}}` (mock the HTTP call via Mox/Req test adapter)
-- [ ] `Nora.LLM.OpenAI.parse_intent/2` returns `{:ok, %Intent{}}` (mock the HTTP call)
-- [ ] Unknown intents return low confidence and `context_needed: true`
-- [ ] API errors return `{:error, reason}` without crashing
-- [ ] Malformed LLM JSON responses are handled gracefully
+- [x] `Nora.LLM.Anthropic.parse_intent/2` returns `{:ok, %Intent{}}` (mock the HTTP call via Mox/Req test adapter)
+- [x] `Nora.LLM.OpenAI.parse_intent/2` returns `{:ok, %Intent{}}` (mock the HTTP call)
+- [x] Unknown intents return low confidence and `context_needed: true`
+- [x] API errors return `{:error, reason}` without crashing
+- [x] Malformed LLM JSON responses are handled gracefully
 
 ---
 
