@@ -42,7 +42,7 @@ Nora is open source (AGPL), configurable (name, personality, integrations), and 
 - **Transcription:** OpenAI Whisper API (local faster-whisper via Pythonx planned for later)
 - **LLM:** Provider-agnostic (Anthropic, OpenAI, or local via Ollama)
 - **Python interop:** Pythonx (for future local transcription)
-- **Testing:** ExUnit + Mox
+- **Testing:** ExUnit + Mox (unit/integration), Playwright (E2E/QA)
 - **Code quality:** Credo (strict), mix format
 
 ## Module Organization
@@ -196,6 +196,12 @@ mix credo --strict     # Check code quality
 mix format --check-formatted  # Check formatting
 mix dialyzer           # Type checking (if configured)
 
+# E2E / QA tests (Playwright)
+npx playwright install # Install browsers (first time only)
+npx playwright test    # Run all Playwright tests
+npx playwright test qa/dashboard  # Run tests for a specific area
+npx playwright test --headed      # Run with visible browser
+
 # Database
 mix ecto.create        # Create database
 mix ecto.migrate       # Run migrations
@@ -216,8 +222,9 @@ When starting work on a TODO item from `TODO.md`:
 3. Implement to make tests pass
 4. Add `@moduledoc`, `@doc`, and `@spec` to all new modules and public functions
 5. Run `mix format`, `mix credo --strict`, `mix test`
-6. Add a test in the `qa` folder using playwright headless as the test harness.
+6. If the step has user-facing UI (marked with **Playwright** in TODO.md), add E2E tests in `qa/` using Playwright headless
 7. Check the box in `TODO.md`
+8. Commit all changes with the TODO number in the message: `[2.1] Add Privacy Engine with three-tier model`
 
 ## Things to Watch Out For
 

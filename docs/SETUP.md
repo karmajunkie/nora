@@ -257,6 +257,52 @@ All three checks must pass before code is considered complete.
 
 ---
 
+## E2E Tests (Playwright)
+
+Playwright tests run against a live Phoenix server and exercise full user journeys through the browser.
+
+### Setup
+
+```bash
+# Install Playwright and browsers (first time only)
+npm init -y  # if no package.json exists
+npm install -D @playwright/test
+npx playwright install
+```
+
+### Running
+
+```bash
+# Run all E2E tests
+npx playwright test
+
+# Run tests for a specific area
+npx playwright test qa/dashboard
+
+# Run with visible browser (debugging)
+npx playwright test --headed
+
+# Interactive UI mode
+npx playwright test --ui
+
+# View the last test report
+npx playwright show-report
+```
+
+### How it works
+
+Playwright is configured (in `qa/playwright.config.ts`) to:
+1. Start the Phoenix server with `MIX_ENV=e2e mix phx.server` on port 4002
+2. Reset the database via `MIX_ENV=e2e mix ecto.reset`
+3. Seed test data from `priv/repo/e2e_seeds.exs`
+4. Run tests against `http://localhost:4002`
+
+The `e2e` environment uses mock providers for LLM, SMS, and transcription — no real external API calls are made.
+
+See `docs/CONVENTIONS.md` for full Playwright testing conventions.
+
+---
+
 ## Useful IEx Commands
 
 ```elixir

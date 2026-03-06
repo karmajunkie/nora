@@ -569,8 +569,16 @@ Key rules:
 
 ## Testing Architecture
 
+Nora uses a three-tier test pyramid:
+
+1. **Unit tests (ExUnit + Mox):** Individual modules, schemas, context functions, GenServer logic
+2. **Integration tests (ConnTest + LiveViewTest):** Controllers, LiveView interactions, multi-module flows
+3. **E2E tests (Playwright):** Full browser-based user journeys against a running Phoenix server
+
+### Test Directory Structure
+
 ```
-test/
+test/                              # ExUnit — unit & integration tests
 ├── nora/
 │   ├── orchestrator/
 │   │   ├── orchestrator_test.exs
@@ -599,9 +607,54 @@ test/
 │   ├── mocks.ex            # Mox mock definitions
 │   └── conn_case.ex        # Test helpers
 └── test_helper.exs
+
+qa/                                # Playwright — E2E / QA tests
+├── auth/
+│   ├── login.spec.ts
+│   └── registration.spec.ts
+├── dashboard/
+│   ├── today.spec.ts
+│   ├── approvals.spec.ts
+│   ├── meals.spec.ts
+│   ├── family.spec.ts
+│   ├── history.spec.ts
+│   └── preferences.spec.ts
+├── home-display/
+│   └── home-display.spec.ts
+├── setup-wizard/
+│   └── setup-wizard.spec.ts
+├── helpers/
+│   ├── auth.ts             # Login helper
+│   ├── seed.ts             # Database seeding
+│   └── server.ts           # Server lifecycle
+├── playwright.config.ts
+└── global-setup.ts
 ```
 
-Mock definitions:
+### Test Environments
+
+```elixir
+# config/test.exs — ExUnit tests (no server, sandbox DB)
+config :nora, Nora.Repo,
+  database: "nora_test.db",
+  pool: Ecto.Adapters.SQL.Sandbox
+
+# config/e2e.exs — Playwright tests (server running, mock providers)
+config :nora, NoraWeb.Endpoint, server: true
+config :nora, Nora.Repo, database: "nora_e2e.db"
+```
+
+Both environments use mock providers for external services:
+
+```elixir
+# Shared across test and e2e:
+config :nora, :llm_provider, Nora.LLM.MockProvider
+config :nora, :sms_provider, Nora.Channels.MockSMS
+config :nora, :transcription_provider, Nora.Channels.MockTranscription
+```
+
+### Mock Definitions
+
 ```elixir
 # In test/support/mocks.ex
 Mox.defmock(Nora.LLM.MockProvider, for: Nora.LLM.Provider)
@@ -609,10 +662,10 @@ Mox.defmock(Nora.Channels.MockSMS, for: Nora.Channels.SMSProvider)
 Mox.defmock(Nora.Channels.MockTranscription, for: Nora.Channels.TranscriptionProvider)
 ```
 
-Configure mocks in test env:
-```elixir
-# In config/test.exs
-config :nora, :llm_provider, Nora.LLM.MockProvider
-config :nora, :sms_provider, Nora.Channels.MockSMS
-config :nora, :transcription_provider, Nora.Channels.MockTranscription
-```
+### What to Test Where
+
+| Layer | Tool | Examples |
+|-------|------|----------|
+| **Unit** | ExUnit + Mox | Schema validations, context functions, intent parsing, privacy rules, agent logic |
+| **Integration** | ConnTest / LiveViewTest | API endpoints, webhook handling, LiveView events, PubSub updates |
+| **E2E** | Playwright | Login flow, dashboard interactions, approval queue, grocery checkboxes, privacy enforcement across users, setup wizard, home display |

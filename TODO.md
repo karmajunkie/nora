@@ -55,6 +55,13 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 - [ ] Login/logout works via the web interface
 - [ ] Two separate users can be created and authenticated independently
 
+**Playwright:**
+- [ ] Registration flow creates a new user and lands on dashboard
+- [ ] Login with valid credentials reaches dashboard
+- [ ] Login with invalid credentials shows error
+- [ ] Logout returns to login page
+- [ ] Unauthenticated visit to `/dashboard` redirects to login
+
 ---
 
 ### 1.3 Ecto Schemas & Migrations
@@ -218,6 +225,13 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 - [ ] Sending a message via the text input shows the assistant's response in real-time
 - [ ] Conversation history displays correctly
 - [ ] Navigation links are present (even if they go to placeholder pages)
+
+**Playwright:**
+- [ ] Authenticated user sees dashboard with conversation history
+- [ ] Typing a message and submitting shows the assistant's response without page reload
+- [ ] Navigation shell has links for all planned sections
+- [ ] Dashboard is usable on mobile viewport (375px width)
+- [ ] Unauthenticated access redirects to login
 
 ---
 
@@ -766,6 +780,14 @@ Health, finances, social, and routines round out Nora's capabilities.
 - [ ] Privacy is enforced — User A cannot see User B's private data
 - [ ] History view shows correct entries with working filters
 
+**Playwright:**
+- [ ] Today view renders calendar events, tasks, and family schedule
+- [ ] Approval queue buttons (approve/reject/delegate) work and update the list
+- [ ] History view loads and filters work (by date, by type)
+- [ ] Real-time update: a new approval appears without page refresh
+- [ ] User A cannot see User B's private data on the Today view
+- [ ] End-of-day recap section displays correctly
+
 ---
 
 ### 4.7 LiveView Dashboard: Meals, Family & LifeAdmin
@@ -786,6 +808,13 @@ Health, finances, social, and routines round out Nora's capabilities.
 - [ ] Family board shows per-member schedules
 - [ ] LifeAdmin radar shows upcoming items sorted by urgency
 - [ ] PubSub updates reflect in real-time
+
+**Playwright:**
+- [ ] Meal planner displays weekly plan and supports inline editing
+- [ ] Grocery list items can be checked off
+- [ ] Family board shows per-member schedules
+- [ ] LifeAdmin radar lists obligations sorted by urgency
+- [ ] Both users see the same shared data
 
 ---
 
@@ -808,6 +837,13 @@ Health, finances, social, and routines round out Nora's capabilities.
 - [ ] Habits section shows streaks and is private to the owning user
 - [ ] Preferences can be viewed, edited, and deleted
 - [ ] Dashboard is usable on mobile viewports
+
+**Playwright:**
+- [ ] Bills section displays shared financial data to both users
+- [ ] Contacts section shows birthdays and gift history
+- [ ] Habits section is private — User A cannot see User B's habits
+- [ ] Preferences can be viewed, edited, and deleted
+- [ ] Dashboard sections render correctly on mobile viewport (375px width)
 
 ---
 
@@ -901,6 +937,13 @@ Nora gets smarter and gets a physical presence in the home.
 - [ ] Message board: messages can be posted from the main dashboard and appear on the home display
 - [ ] Layout is readable from across a room (large fonts, high contrast)
 
+**Playwright:**
+- [ ] Home display loads at `/dashboard/home` without authentication
+- [ ] All six sections (schedule, weather, dinner, tasks, countdowns, message board) render
+- [ ] No private data appears on the home display
+- [ ] A message posted from the main dashboard appears on the home display
+- [ ] Night mode activates (verify CSS class or visibility change)
+
 ---
 
 ### 5.4 Open Source: Setup Wizard
@@ -926,6 +969,13 @@ Nora gets smarter and gets a physical presence in the home.
 - [ ] All configuration is correctly stored after completion
 - [ ] Invalid API keys are caught and reported
 - [ ] Wizard redirects to dashboard after completion
+
+**Playwright:**
+- [ ] Fresh install (no users) shows the setup wizard at first visit
+- [ ] Completing all wizard steps creates users and redirects to dashboard
+- [ ] Wizard validates required fields and shows errors for missing data
+- [ ] Invalid API keys show validation errors
+- [ ] Wizard is not accessible after setup is complete (redirects to dashboard)
 
 ---
 

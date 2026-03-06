@@ -507,6 +507,227 @@ Do NOT use `async: true` on tests that interact with GenServer agents or shared 
 
 ---
 
+## E2E / QA Tests (Playwright)
+
+Nora uses a three-tier test pyramid:
+- **Unit tests (ExUnit + Mox):** Individual modules, schemas, context functions
+- **Integration tests (ConnTest + LiveViewTest):** Controllers, LiveView interactions, multi-module flows
+- **E2E tests (Playwright):** Full browser-based user journeys against a running server
+
+### When to Write Playwright Tests
+
+Write Playwright tests **only for steps with user-facing UI.** These steps are marked with **Playwright** in `TODO.md`. Examples:
+- Login/logout and registration flows
+- Dashboard sections (Today, Approvals, Meals, Family, etc.)
+- Setup wizard
+- Home display (Raspberry Pi view)
+- Grocery list checkbox interactions
+- Preference editing
+
+Do NOT write Playwright tests for:
+- API endpoints (use `ConnTest`)
+- GenServer logic (use `ExUnit`)
+- Schema validations (use `DataCase`)
+- Oban workers (use `ExUnit` with `Oban.Testing`)
+- LLM parsing (use `ExUnit` with mocked providers)
+
+### Directory Structure
+
+```
+qa/
+├── auth/
+│   ├── login.spec.ts
+│   └── registration.spec.ts
+├── dashboard/
+│   ├── today.spec.ts
+│   ├── approvals.spec.ts
+│   ├── meals.spec.ts
+│   ├── family.spec.ts
+│   ├── history.spec.ts
+│   └── preferences.spec.ts
+├── home-display/
+│   └── home-display.spec.ts
+├── setup-wizard/
+│   └── setup-wizard.spec.ts
+├── helpers/
+│   ├── auth.ts          # Login helper (reusable across tests)
+│   ├── seed.ts          # Database seeding via API or direct calls
+│   └── server.ts        # Server lifecycle management
+├── playwright.config.ts
+└── global-setup.ts      # Start Phoenix server, seed DB
+```
+
+Organize tests by feature area, mirroring the dashboard sections.
+
+### Test Naming
+
+Use descriptive file names and test descriptions:
+
+```typescript
+// qa/dashboard/approvals.spec.ts
+test.describe('Approval Queue', () => {
+  test('displays pending approvals for the logged-in user', async ({ page }) => {
+    // ...
+  });
+
+  test('approving an action removes it from the queue', async ({ page }) => {
+    // ...
+  });
+
+  test('does not show other users private approvals', async ({ page }) => {
+    // ...
+  });
+});
+```
+
+### Server & Configuration
+
+Playwright tests run against a live Phoenix server. Use a dedicated `e2e` Mix environment:
+
+```elixir
+# config/e2e.exs
+import Config
+
+# Start the server for Playwright
+config :nora, NoraWeb.Endpoint, server: true
+
+# Use mock providers — no real external API calls
+config :nora, :llm_provider, Nora.LLM.MockProvider
+config :nora, :sms_provider, Nora.Channels.MockSMS
+config :nora, :transcription_provider, Nora.Channels.MockTranscription
+
+# Use a separate database
+config :nora, Nora.Repo,
+  database: "nora_e2e.db",
+  pool: Ecto.Adapters.SQL.Sandbox
+```
+
+Start the server before tests in `global-setup.ts`:
+
+```typescript
+// qa/global-setup.ts
+import { execSync } from 'child_process';
+
+export default async function globalSetup() {
+  execSync('MIX_ENV=e2e mix ecto.reset', { stdio: 'inherit' });
+  // Server is started by playwright.config.ts webServer option
+}
+```
+
+Configure `playwright.config.ts` to manage the server lifecycle:
+
+```typescript
+// qa/playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: '.',
+  globalSetup: './global-setup.ts',
+  use: {
+    baseURL: 'http://localhost:4002',
+  },
+  webServer: {
+    command: 'MIX_ENV=e2e mix phx.server',
+    port: 4002,
+    reuseExistingServer: !process.env.CI,
+  },
+});
+```
+
+### Authentication in E2E Tests
+
+Create a reusable login helper rather than going through the login form in every test:
+
+```typescript
+// qa/helpers/auth.ts
+import { Page } from '@playwright/test';
+
+export async function loginAs(page: Page, email: string, password: string) {
+  await page.goto('/users/log_in');
+  await page.fill('[name="user[email]"]', email);
+  await page.fill('[name="user[password]"]', password);
+  await page.click('button[type="submit"]');
+  await page.waitForURL('/dashboard');
+}
+```
+
+For tests that need auth but aren't testing the login flow, save and reuse browser state:
+
+```typescript
+// qa/helpers/auth.ts
+export async function loginAndSaveState(browser, email, password, statePath) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await loginAs(page, email, password);
+  await context.storageState({ path: statePath });
+  await context.close();
+}
+```
+
+### Data Seeding
+
+Seed test data via a Mix task or a dedicated API endpoint (only available in `e2e` env):
+
+```typescript
+// qa/helpers/seed.ts
+import { execSync } from 'child_process';
+
+export function seedDatabase() {
+  execSync('MIX_ENV=e2e mix run priv/repo/e2e_seeds.exs', { stdio: 'inherit' });
+}
+```
+
+The seed script should create:
+- Two household users with known credentials
+- Sample calendar events, tasks, meals, family members
+- Pending approvals for testing the approval queue
+- Enough data to exercise all dashboard sections
+
+### Privacy Assertions
+
+E2E tests are especially valuable for verifying privacy enforcement — things that are hard to unit test because they span the full stack:
+
+```typescript
+test('User A cannot see User B private health data', async ({ browser }) => {
+  // Login as User A
+  const contextA = await browser.newContext({ storageState: 'qa/.auth/user-a.json' });
+  const pageA = await contextA.newPage();
+  await pageA.goto('/dashboard/health');
+
+  // Verify User A sees only their own health records
+  await expect(pageA.locator('[data-testid="health-record"]')).toHaveCount(2);
+
+  // Login as User B
+  const contextB = await browser.newContext({ storageState: 'qa/.auth/user-b.json' });
+  const pageB = await contextB.newPage();
+  await pageB.goto('/dashboard/health');
+
+  // Verify User B sees different records
+  await expect(pageB.locator('[data-testid="health-record"]')).toHaveCount(1);
+});
+```
+
+### Running Playwright Tests
+
+```bash
+# Run all E2E tests
+npx playwright test
+
+# Run a specific test file
+npx playwright test qa/dashboard/approvals.spec.ts
+
+# Run with visible browser (debugging)
+npx playwright test --headed
+
+# Run with Playwright UI mode (interactive)
+npx playwright test --ui
+
+# Generate HTML report
+npx playwright show-report
+```
+
+---
+
 ## Phoenix / LiveView
 
 ### Controllers
@@ -588,10 +809,17 @@ Never use `Application.get_env` directly in business logic — always go through
 
 ### Commit Messages
 
-Use conventional commits:
+Use conventional commits with the TODO step number prefix when completing a TODO item:
 
 ```
-feat(calendar): add conflict detection across household members
+[2.1] feat(privacy): add Privacy Engine with three-tier model
+[2.5] feat(calendar): add conflict detection across household members
+[2.2] fix(approval): handle delegation when partner has no phone number
+```
+
+For non-TODO work (bug fixes, refactors, docs updates), omit the prefix:
+
+```
 fix(approval): handle delegation when partner has no phone number
 test(email): add triage classification tests
 docs(architecture): update supervision tree diagram
