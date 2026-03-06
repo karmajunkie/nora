@@ -291,18 +291,18 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Extend the ApprovalManager with delegation (pass to partner), modification (user adjusts the proposal), and automatic expiration of stale approvals.
 
 **Requirements:**
-- [ ] Delegation: reply "4" re-routes the approval to the other household member (new SMS sent, status -> `:delegated`)
-- [ ] Modification: reply "2" or freetext -> agent adjusts the proposal and re-sends for re-approval
-- [ ] Expiration: Oban worker (`Nora.Approval.ExpirationWorker`) checks for expired approvals every 15 minutes
-- [ ] Configurable timeout via `Nora.Config.approval_timeout()` (default: 8 hours)
-- [ ] Expired approvals set status to `:expired`, optionally notify the user
+- [x] Delegation: reply "4" re-routes the approval to the other household member (new SMS sent, status -> `:delegated`)
+- [x] Modification: reply "2" or freetext -> agent adjusts the proposal and re-sends for re-approval
+- [x] Expiration: Oban worker (`Nora.Approval.ExpirationWorker`) checks for expired approvals every 15 minutes
+- [x] Configurable timeout via `Nora.Config.approval_timeout()` (default: 8 hours)
+- [x] Expired approvals set status to `:expired`, optionally notify the user
 
 **Testing:**
-- [ ] Reply "4" delegates to the other household member (new SMS sent)
-- [ ] Reply with freetext triggers modification flow — agent adjusts, re-sends
-- [ ] Expired approvals are auto-cancelled by the Oban job
-- [ ] Delegation correctly identifies the other household member
-- [ ] Modification flow: user replies with text, re-approval SMS sent with updated payload
+- [x] Reply "4" delegates to the other household member (new SMS sent)
+- [x] Reply with freetext triggers modification flow — agent adjusts, re-sends
+- [x] Expired approvals are auto-cancelled by the Oban job
+- [x] Delegation correctly identifies the other household member
+- [x] Modification flow: user replies with text, re-approval SMS sent with updated payload
 
 ---
 

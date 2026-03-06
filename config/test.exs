@@ -41,3 +41,6 @@ config :swoosh, :api_client, false
 config :nora, :llm_provider, Nora.LLM.MockProvider
 config :nora, :sms_provider, Nora.Channels.MockSMS
 config :nora, :transcription_provider, Nora.Channels.MockTranscription
+
+# Disable Oban job processing in tests — we invoke workers manually
+config :nora, Oban, testing: :manual

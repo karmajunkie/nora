@@ -14,6 +14,7 @@ defmodule Nora.Application do
        repos: Application.fetch_env!(:nora, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:nora, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Nora.PubSub},
+      {Oban, Application.fetch_env!(:nora, Oban)},
       # Domain agents and orchestrator
       Nora.Approval.Manager,
       Nora.Orchestrator.Orchestrator,

@@ -54,7 +54,10 @@ defmodule Nora.Approval.Manager do
 
   Accepts the approval ID and the user's reply string:
   - "1" = Approve (executes callback)
+  - "2" = Modify (creates new approval for re-approval)
   - "3" = Cancel/Reject
+  - "4" = Delegate to another household member
+  - Any other text = Modification with the user's freetext as the request
 
   Returns `{:ok, %Approval{}}` or `{:error, reason}`.
   """
@@ -197,6 +200,10 @@ defmodule Nora.Approval.Manager do
     {:ok, updated}
   end
 
+  defp process_response(approval, "2", state) do
+    do_modification(approval, nil, state)
+  end
+
   defp process_response(approval, "3", _state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -210,8 +217,110 @@ defmodule Nora.Approval.Manager do
     {:ok, updated}
   end
 
-  defp process_response(_approval, _response, _state) do
-    {:error, :invalid_response}
+  defp process_response(approval, "4", state) do
+    do_delegation(approval, state)
+  end
+
+  defp process_response(approval, freetext, state) when is_binary(freetext) do
+    do_modification(approval, freetext, state)
+  end
+
+  defp do_delegation(approval, state) do
+    case find_delegate(approval.user_id) do
+      nil ->
+        {:error, :no_delegate_available}
+
+      delegate ->
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+        {:ok, updated} =
+          approval
+          |> Approval.changeset(%{
+            status: :delegated,
+            delegated_to: delegate.id,
+            responded_at: now
+          })
+          |> Repo.update()
+
+        # Transfer the callback from old approval to a new one for the delegate
+        callback_fn = pop_callback(approval.id, state)
+
+        do_request_approval(
+          updated.agent,
+          delegate.id,
+          updated.action_type,
+          updated.payload,
+          callback_fn,
+          state
+        )
+
+        {:ok, updated}
+    end
+  end
+
+  defp find_delegate(user_id) do
+    Accounts.list_household_users()
+    |> Enum.reject(fn user -> user.id == user_id end)
+    |> List.first()
+  end
+
+  defp do_modification(approval, modification_text, state) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    {:ok, updated} =
+      approval
+      |> Approval.changeset(%{status: :modified, responded_at: now})
+      |> Repo.update()
+
+    # Build updated payload with modification request
+    new_payload =
+      Map.put(approval.payload, "modification_request", modification_text || "modify")
+
+    # Transfer callback to new approval
+    callback_fn = pop_callback(approval.id, state)
+    user = Accounts.get_user!(approval.user_id)
+
+    # Send modification acknowledgment SMS
+    send_modification_sms(user, approval, modification_text)
+
+    # Create new pending approval with updated payload
+    do_request_approval(
+      approval.agent,
+      approval.user_id,
+      approval.action_type,
+      new_payload,
+      callback_fn,
+      state
+    )
+
+    {:ok, updated}
+  end
+
+  defp pop_callback(approval_id, state) do
+    case :ets.lookup(state.callbacks, approval_id) do
+      [{^approval_id, callback_fn}] ->
+        :ets.delete(state.callbacks, approval_id)
+        callback_fn
+
+      [] ->
+        fn _payload -> :ok end
+    end
+  end
+
+  defp send_modification_sms(user, approval, modification_text) do
+    name = Config.assistant_name()
+
+    body =
+      if modification_text do
+        "#{name}: Got it — you want to modify #{approval.agent} #{approval.action_type}: #{modification_text}"
+      else
+        "#{name}: Please describe how you'd like to modify #{approval.agent} #{approval.action_type}."
+      end
+
+    case SMS.send_message(user.phone_number, body) do
+      {:ok, _} -> :ok
+      {:error, reason} -> Logger.error("Failed to send modification SMS: #{inspect(reason)}")
+    end
   end
 
   defp execute_callback(approval_id, payload, state) do

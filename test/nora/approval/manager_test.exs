@@ -147,8 +147,13 @@ defmodule Nora.Approval.ManagerTest do
       assert updated.responded_at != nil
     end
 
-    test "returns error for invalid response", %{approval: approval} do
-      assert {:error, :invalid_response} = Manager.handle_response(approval.id, "99")
+    test "freetext response triggers modification", %{approval: approval} do
+      # Any non-standard reply (not 1/2/3/4) is treated as a freetext modification
+      Nora.Channels.MockSMS
+      |> expect(:send_message, 2, fn _to, _body, _opts -> {:ok, %{sid: "SM456"}} end)
+
+      assert {:ok, updated} = Manager.handle_response(approval.id, "99")
+      assert updated.status == :modified
     end
 
     test "returns error for non-existent approval" do
@@ -224,6 +229,144 @@ defmodule Nora.Approval.ManagerTest do
     end
   end
 
+  describe "handle_response/2 delegation" do
+    setup %{user: user} do
+      partner = Nora.AccountsFixtures.user_fixture()
+
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM123"}} end)
+
+      {:ok, approval} =
+        Manager.request_approval(
+          "calendar",
+          user.id,
+          "create_event",
+          %{title: "Dentist"},
+          fn _payload -> {:ok, :done} end
+        )
+
+      %{approval: approval, partner: partner}
+    end
+
+    test "reply '4' delegates to another household member", %{
+      approval: approval,
+      partner: partner
+    } do
+      # Expect SMS sent to the partner
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn to, body, _opts ->
+        assert to == partner.phone_number
+        assert body =~ "Approve"
+        {:ok, %{sid: "SM456"}}
+      end)
+
+      assert {:ok, updated} = Manager.handle_response(approval.id, "4")
+      assert updated.status == :delegated
+      assert updated.delegated_to == partner.id
+    end
+
+    test "delegation creates a new pending approval for the partner", %{
+      approval: approval,
+      partner: partner
+    } do
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM456"}} end)
+
+      {:ok, _delegated} = Manager.handle_response(approval.id, "4")
+
+      pending = Manager.pending_for_user(partner.id)
+      assert length(pending) == 1
+
+      new_approval = hd(pending)
+      assert new_approval.agent == "calendar"
+      assert new_approval.action_type == "create_event"
+      assert new_approval.payload == %{"title" => "Dentist"}
+    end
+
+    test "returns error when no other household member exists", %{
+      approval: approval
+    } do
+      # Remove the partner we created in setup so only the original user remains
+      import Ecto.Query
+
+      original_user_id = approval.user_id
+
+      Nora.Repo.delete_all(from(u in Nora.Accounts.User, where: u.id != ^original_user_id))
+
+      assert {:error, :no_delegate_available} = Manager.handle_response(approval.id, "4")
+    end
+  end
+
+  describe "handle_response/2 modification" do
+    setup %{user: user} do
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM123"}} end)
+
+      callback_test_pid = self()
+
+      {:ok, approval} =
+        Manager.request_approval(
+          "calendar",
+          user.id,
+          "create_event",
+          %{title: "Dentist"},
+          fn payload ->
+            send(callback_test_pid, {:callback_executed, payload})
+            {:ok, :done}
+          end
+        )
+
+      %{approval: approval}
+    end
+
+    test "reply '2' triggers modification flow", %{approval: approval, user: user} do
+      # Expect: 1) modification acknowledgment SMS, 2) new approval SMS
+      Nora.Channels.MockSMS
+      |> expect(:send_message, 2, fn to, body, _opts ->
+        assert to == user.phone_number
+        assert body =~ "modify" or body =~ "Approve"
+        {:ok, %{sid: "SM456"}}
+      end)
+
+      assert {:ok, updated} = Manager.handle_response(approval.id, "2")
+      assert updated.status == :modified
+    end
+
+    test "freetext reply triggers modification with user's text", %{
+      approval: approval,
+      user: user
+    } do
+      # Expect: 1) modification acknowledgment with text, 2) new approval SMS
+      Nora.Channels.MockSMS
+      |> expect(:send_message, 2, fn to, _body, _opts ->
+        assert to == user.phone_number
+        {:ok, %{sid: "SM456"}}
+      end)
+
+      assert {:ok, updated} = Manager.handle_response(approval.id, "Change time to 3pm")
+      assert updated.status == :modified
+    end
+
+    test "modification creates a new pending approval with updated payload", %{
+      approval: approval,
+      user: user
+    } do
+      # Expect: 1) modification acknowledgment, 2) new approval SMS
+      Nora.Channels.MockSMS
+      |> expect(:send_message, 2, fn _to, _body, _opts -> {:ok, %{sid: "SM456"}} end)
+
+      {:ok, _modified} = Manager.handle_response(approval.id, "Change time to 3pm")
+
+      pending = Manager.pending_for_user(user.id)
+      assert length(pending) == 1
+
+      new_approval = hd(pending)
+      assert new_approval.id != approval.id
+      assert new_approval.agent == "calendar"
+      assert new_approval.payload["modification_request"] == "Change time to 3pm"
+    end
+  end
+
   describe "state transitions" do
     test "pending -> approved", %{user: user} do
       Nora.Channels.MockSMS
@@ -241,6 +384,46 @@ defmodule Nora.Approval.ManagerTest do
 
       {:ok, updated} = Manager.handle_response(approval.id, "1")
       assert updated.status == :approved
+    end
+
+    test "pending -> delegated", %{user: user} do
+      _partner = Nora.AccountsFixtures.user_fixture()
+
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM123"}} end)
+
+      {:ok, approval} =
+        Manager.request_approval("calendar", user.id, "create_event", %{}, fn _ ->
+          {:ok, :done}
+        end)
+
+      assert approval.status == :pending
+
+      # Delegation sends 1 SMS (new approval to partner)
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM456"}} end)
+
+      {:ok, updated} = Manager.handle_response(approval.id, "4")
+      assert updated.status == :delegated
+    end
+
+    test "pending -> modified", %{user: user} do
+      Nora.Channels.MockSMS
+      |> expect(:send_message, fn _to, _body, _opts -> {:ok, %{sid: "SM123"}} end)
+
+      {:ok, approval} =
+        Manager.request_approval("calendar", user.id, "create_event", %{}, fn _ ->
+          {:ok, :done}
+        end)
+
+      assert approval.status == :pending
+
+      # Modification sends 2 SMS (acknowledgment + new approval)
+      Nora.Channels.MockSMS
+      |> expect(:send_message, 2, fn _to, _body, _opts -> {:ok, %{sid: "SM456"}} end)
+
+      {:ok, updated} = Manager.handle_response(approval.id, "2")
+      assert updated.status == :modified
     end
 
     test "pending -> rejected", %{user: user} do
