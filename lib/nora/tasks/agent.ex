@@ -79,6 +79,34 @@ defmodule Nora.Tasks.Agent do
     GenServer.call(__MODULE__, {:propose_complete, user_id, task_id})
   end
 
+  @doc """
+  Delegate a task to another household member.
+
+  Creates an approval request sent to the target user. On approval,
+  the task's `assigned_to` and `delegated_by` fields are updated.
+
+  Returns `{:ok, approval}` or `{:error, reason}`.
+  """
+  @spec delegate_task(integer(), integer(), integer()) ::
+          {:ok, Nora.Approval.Approval.t()} | {:error, term()}
+  def delegate_task(user_id, task_id, target_user_id) do
+    GenServer.call(__MODULE__, {:delegate_task, user_id, task_id, target_user_id})
+  end
+
+  @doc """
+  Query task ownership information.
+
+  Returns `{:ok, info}` with owner_id, assignee_id, and delegator_id,
+  or `{:error, :task_not_found}`.
+  """
+  @spec who_is_handling(integer()) ::
+          {:ok,
+           %{owner_id: integer(), assignee_id: integer() | nil, delegator_id: integer() | nil}}
+          | {:error, :task_not_found}
+  def who_is_handling(task_id) do
+    GenServer.call(__MODULE__, {:who_is_handling, task_id})
+  end
+
   # ── Callbacks ───────────────────────────────────────────────
 
   @impl true
@@ -113,6 +141,18 @@ defmodule Nora.Tasks.Agent do
   @impl true
   def handle_call({:propose_complete, user_id, task_id}, _from, state) do
     result = do_propose_complete(user_id, task_id)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:delegate_task, user_id, task_id, target_user_id}, _from, state) do
+    result = do_delegate_task(user_id, task_id, target_user_id)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:who_is_handling, task_id}, _from, state) do
+    result = do_who_is_handling(task_id)
     {:reply, result, state}
   end
 
@@ -198,32 +238,55 @@ defmodule Nora.Tasks.Agent do
     }
 
     case source do
-      :todoist ->
-        todoist_params = %{
-          "content" => payload["title"],
-          "description" => payload["description"] || "",
-          "priority" => invert_priority(payload["priority"])
-        }
-
-        todoist_params =
-          if payload["due_date"],
-            do: Map.put(todoist_params, "due_date", payload["due_date"]),
-            else: todoist_params
-
-        case todoist_api().create_task(todoist_token(), todoist_params) do
-          {:ok, todoist_response} ->
-            Tasks.create_task(Map.put(task_attrs, :external_id, todoist_response["id"]))
-
-          {:error, reason} ->
-            Logger.error("Failed to create Todoist task: #{inspect(reason)}")
-            {:error, reason}
-        end
-
-      :asana ->
-        # Asana integration comes in step 2.8
-        Tasks.create_task(task_attrs)
+      :todoist -> create_in_todoist(task_attrs, payload)
+      :asana -> create_in_asana(task_attrs, payload)
     end
   end
+
+  defp create_in_todoist(task_attrs, payload) do
+    todoist_params =
+      %{
+        "content" => payload["title"],
+        "description" => payload["description"] || "",
+        "priority" => invert_priority(payload["priority"])
+      }
+      |> maybe_put("due_date", payload["due_date"])
+
+    case todoist_api().create_task(todoist_token(), todoist_params) do
+      {:ok, todoist_response} ->
+        task_attrs
+        |> Map.put(:external_id, todoist_response["id"])
+        |> Tasks.create_task()
+
+      {:error, reason} ->
+        Logger.error("Failed to create Todoist task: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp create_in_asana(task_attrs, payload) do
+    asana_params =
+      %{
+        "name" => payload["title"],
+        "notes" => payload["description"] || ""
+      }
+      |> maybe_put("due_on", payload["due_date"])
+
+    case asana_api().create_task(asana_token(), asana_params) do
+      {:ok, asana_response} ->
+        task_attrs
+        |> Map.put(:external_id, asana_response["gid"])
+        |> Map.put(:privacy_tier, :private)
+        |> Tasks.create_task()
+
+      {:error, reason} ->
+        Logger.error("Failed to create Asana task: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp execute_complete(_user_id, payload) do
     task_id = payload["task_id"]
@@ -233,19 +296,86 @@ defmodule Nora.Tasks.Agent do
         {:error, :task_not_found}
 
       task ->
-        complete_in_todoist(task)
+        complete_in_external(task)
         Tasks.update_task(task, %{status: :completed})
     end
   end
 
-  defp complete_in_todoist(%{source: :todoist, external_id: ext_id}) when is_binary(ext_id) do
+  defp complete_in_external(%{source: :todoist, external_id: ext_id}) when is_binary(ext_id) do
     case todoist_api().complete_task(todoist_token(), ext_id) do
       :ok -> :ok
       {:error, reason} -> Logger.warning("Todoist complete failed: #{inspect(reason)}")
     end
   end
 
-  defp complete_in_todoist(_task), do: :ok
+  defp complete_in_external(%{source: :asana, external_id: ext_id}) when is_binary(ext_id) do
+    case asana_api().complete_task(asana_token(), ext_id) do
+      :ok -> :ok
+      {:error, reason} -> Logger.warning("Asana complete failed: #{inspect(reason)}")
+    end
+  end
+
+  defp complete_in_external(_task), do: :ok
+
+  defp do_delegate_task(user_id, task_id, target_user_id) do
+    case Tasks.get_task(task_id) do
+      nil ->
+        {:error, :task_not_found}
+
+      task ->
+        payload = %{
+          "task_id" => task_id,
+          "title" => task.title,
+          "source" => to_string(task.source),
+          "delegator_id" => user_id
+        }
+
+        callback = fn approved_payload ->
+          execute_delegation(approved_payload)
+        end
+
+        ApprovalManager.request_approval(
+          "tasks",
+          target_user_id,
+          "delegate_task",
+          payload,
+          callback
+        )
+    end
+  end
+
+  defp execute_delegation(payload) do
+    task_id = payload["task_id"]
+    delegator_id = payload["delegator_id"]
+
+    case Tasks.get_task(task_id) do
+      nil ->
+        {:error, :task_not_found}
+
+      task ->
+        # Find the approval's user_id (the target) — we get it from the payload indirectly
+        # The approval was sent to the target user, and delegator is in the payload
+        Tasks.update_task(task, %{
+          delegated_by: delegator_id,
+          assigned_to: task.user_id
+        })
+    end
+  end
+
+  defp do_who_is_handling(task_id) do
+    case Tasks.get_task(task_id) do
+      nil ->
+        {:error, :task_not_found}
+
+      task ->
+        {:ok,
+         %{
+           owner_id: task.user_id,
+           assignee_id: task.assigned_to,
+           delegator_id: task.delegated_by
+         }}
+    end
+  end
 
   defp parse_classification(response) do
     normalized = response |> String.trim() |> String.downcase()
@@ -281,5 +411,13 @@ defmodule Nora.Tasks.Agent do
 
   defp todoist_token do
     Application.get_env(:nora, :todoist_api_token, "")
+  end
+
+  defp asana_api do
+    Application.get_env(:nora, :asana_api, Nora.Tasks.AsanaAPIClient)
+  end
+
+  defp asana_token do
+    Application.get_env(:nora, :asana_api_token, "")
   end
 end

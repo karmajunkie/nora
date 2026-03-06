@@ -127,7 +127,64 @@ defmodule Nora.Tasks do
     end
   end
 
+  @doc """
+  Upsert a task from Asana sync data.
+
+  If a task with the same external_id and source :asana exists, it is updated.
+  Otherwise a new task is created. Work tasks default to :private privacy tier.
+  """
+  @spec upsert_from_asana(integer(), map()) :: {:ok, Task.t()} | {:error, Ecto.Changeset.t()}
+  def upsert_from_asana(user_id, asana_task) do
+    external_id = asana_task["gid"]
+
+    attrs = %{
+      user_id: user_id,
+      source: :asana,
+      external_id: external_id,
+      title: asana_task["name"],
+      description: asana_task["notes"],
+      priority: 4,
+      due_date: parse_asana_due(asana_task["due_on"]),
+      status: if(asana_task["completed"], do: :completed, else: :pending),
+      privacy_tier: :private,
+      synced_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    case get_task_by_external_id(external_id, :asana) do
+      nil -> create_task(attrs)
+      existing -> update_task(existing, attrs)
+    end
+  end
+
+  @doc """
+  List tasks owned by `owner_id` that are visible to `viewer_id`.
+
+  Returns only tasks with :shared or :strategic privacy tier when the
+  viewer is not the owner. Returns all tasks when viewer is the owner.
+  """
+  @spec list_visible_tasks(integer(), integer()) :: [Task.t()]
+  def list_visible_tasks(owner_id, viewer_id) when owner_id == viewer_id do
+    list_tasks(owner_id)
+  end
+
+  def list_visible_tasks(owner_id, _viewer_id) do
+    Task
+    |> where([t], t.user_id == ^owner_id)
+    |> where([t], t.privacy_tier in [:shared, :strategic])
+    |> order_by([t], asc: t.due_date, asc: t.priority)
+    |> Repo.all()
+  end
+
   # ── Private ─────────────────────────────────────────────────
+
+  defp parse_asana_due(nil), do: nil
+
+  defp parse_asana_due(date_str) when is_binary(date_str) do
+    case Date.from_iso8601(date_str) do
+      {:ok, date} -> date
+      _ -> nil
+    end
+  end
 
   # Invert external priority (4=urgent, 1=normal) to internal (1=urgent, 4=normal)
   defp map_todoist_priority(4), do: 1

@@ -15,7 +15,7 @@ defmodule Nora.Tasks.SyncWorkerTest do
   end
 
   describe "perform/1" do
-    test "syncs tasks from Todoist into local cache", %{user: user} do
+    test "syncs tasks from both services into local cache", %{user: user} do
       todoist_tasks = [
         %{
           "id" => "t1",
@@ -37,6 +37,9 @@ defmodule Nora.Tasks.SyncWorkerTest do
 
       Nora.Tasks.MockTodoistAPI
       |> expect(:list_tasks, fn _token, _opts -> {:ok, todoist_tasks} end)
+
+      Nora.Tasks.MockAsanaAPI
+      |> expect(:list_tasks, fn _token, _opts -> {:ok, []} end)
 
       job = %Oban.Job{args: %{"user_id" => user.id}}
       assert :ok = SyncWorker.perform(job)
@@ -73,6 +76,9 @@ defmodule Nora.Tasks.SyncWorkerTest do
          ]}
       end)
 
+      Nora.Tasks.MockAsanaAPI
+      |> expect(:list_tasks, fn _token, _opts -> {:ok, []} end)
+
       job = %Oban.Job{args: %{"user_id" => user.id}}
       assert :ok = SyncWorker.perform(job)
 
@@ -80,12 +86,15 @@ defmodule Nora.Tasks.SyncWorkerTest do
       assert task.title == "Updated Title"
     end
 
-    test "returns error on API failure", %{user: user} do
+    test "continues syncing when one service fails", %{user: user} do
       Nora.Tasks.MockTodoistAPI
       |> expect(:list_tasks, fn _token, _opts -> {:error, :api_down} end)
 
+      Nora.Tasks.MockAsanaAPI
+      |> expect(:list_tasks, fn _token, _opts -> {:ok, []} end)
+
       job = %Oban.Job{args: %{"user_id" => user.id}}
-      assert {:error, :api_down} = SyncWorker.perform(job)
+      assert :ok = SyncWorker.perform(job)
     end
   end
 end

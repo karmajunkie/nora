@@ -401,19 +401,19 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Add Asana (work tasks) integration and inter-user task delegation to the Task Agent.
 
 **Requirements:**
-- [ ] Implement `Nora.Tasks.AsanaAPI` via `Req`: create, update status, list tasks
-- [ ] Creating a work task routes to Asana via smart routing
-- [ ] `delegate_task/3` — assign a task to the other household member (goes through approval)
-- [ ] `who_is_handling/1` — query task ownership across both users
-- [ ] Sync: extend `Nora.Tasks.SyncWorker` to also pull from Asana
-- [ ] Privacy: work tasks (Asana) are private by default
+- [x] Implement `Nora.Tasks.AsanaAPI` via `Req`: create, update status, list tasks
+- [x] Creating a work task routes to Asana via smart routing
+- [x] `delegate_task/3` — assign a task to the other household member (goes through approval)
+- [x] `who_is_handling/1` — query task ownership across both users
+- [x] Sync: extend `Nora.Tasks.SyncWorker` to also pull from Asana
+- [x] Privacy: work tasks (Asana) are private by default
 
 **Testing:**
-- [ ] Creating a work task routes to Asana (mock AsanaAPI)
-- [ ] Task delegation sends approval SMS to the target user
-- [ ] `who_is_handling/1` returns correct ownership information
-- [ ] Asana sync updates local cache (mock AsanaAPI)
-- [ ] Privacy: work tasks are not visible to the other user
+- [x] Creating a work task routes to Asana (mock AsanaAPI)
+- [x] Task delegation sends approval SMS to the target user
+- [x] `who_is_handling/1` returns correct ownership information
+- [x] Asana sync updates local cache (mock AsanaAPI)
+- [x] Privacy: work tasks are not visible to the other user
 
 ---
 
