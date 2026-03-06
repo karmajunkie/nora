@@ -17,22 +17,22 @@ The minimum viable assistant. Text in, smart response out, with multi-user auth 
 **Context:** Generate a new Phoenix project with SQLite, configure the basic project structure, and set up the development environment. This is the skeleton everything else hangs on.
 
 **Requirements:**
-- [ ] Generate Phoenix project: `mix phx.new nora --database sqlite3`
-- [ ] Configure `ecto_sqlite3` adapter in `config/dev.exs` and `config/test.exs`
-- [ ] Add core dependencies to `mix.exs`: `oban`, `req`, `mox` (add but don't configure Oban yet)
-- [ ] Set up configurable assistant name: `config :nora, :assistant_name, "Nora"`
-- [ ] Set up configurable personality: `config :nora, :personality, %{tone: :warm, humor: :light, verbosity: :concise, emoji_usage: :moderate, system_prompt: "You are Nora, a warm and efficient..."}`
-- [ ] Create a `Nora.Config` module that reads app config and provides helpers like `Config.assistant_name()`, `Config.personality()`
-- [ ] Set up `.formatter.exs`, `.credo.exs`, and basic CI config
-- [ ] Create initial README.md with project overview and setup instructions
-- [ ] Set up directory structure per domain-grouped naming: `lib/nora/orchestrator/`, `lib/nora/llm/`, `lib/nora/channels/`, `lib/nora/accounts/`, `lib/nora/approval/`, `lib/nora/privacy/`
+- [x] Generate Phoenix project: `mix phx.new nora --database sqlite3`
+- [x] Configure `ecto_sqlite3` adapter in `config/dev.exs` and `config/test.exs`
+- [x] Add core dependencies to `mix.exs`: `oban`, `req`, `mox` (add but don't configure Oban yet)
+- [x] Set up configurable assistant name: `config :nora, :assistant_name, "Nora"`
+- [x] Set up configurable personality: `config :nora, :personality, %{tone: :warm, humor: :light, verbosity: :concise, emoji_usage: :moderate, system_prompt: "You are Nora, a warm and efficient..."}`
+- [x] Create a `Nora.Config` module that reads app config and provides helpers like `Config.assistant_name()`, `Config.personality()`
+- [x] Set up `.formatter.exs`, `.credo.exs`, and basic CI config
+- [x] Create initial README.md with project overview and setup instructions
+- [x] Set up directory structure per domain-grouped naming: `lib/nora/orchestrator/`, `lib/nora/llm/`, `lib/nora/channels/`, `lib/nora/accounts/`, `lib/nora/approval/`, `lib/nora/privacy/`
 
 **Testing:**
-- [ ] `mix test` passes with zero tests (clean scaffold)
-- [ ] `mix ecto.create` and `mix ecto.migrate` succeed
-- [ ] Application starts cleanly with `mix phx.server`
-- [ ] `Nora.Config.assistant_name()` returns `"Nora"`
-- [ ] `Nora.Config.personality()` returns the configured personality map
+- [x] `mix test` passes with zero tests (clean scaffold)
+- [x] `mix ecto.create` and `mix ecto.migrate` succeed
+- [x] Application starts cleanly with `mix phx.server`
+- [x] `Nora.Config.assistant_name()` returns `"Nora"`
+- [x] `Nora.Config.personality()` returns the configured personality map
 
 ---
 
