@@ -246,20 +246,20 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Before agents can act on data, the Privacy Engine must exist to enforce the three-tier model (shared, private, strategic). Every data access and every response goes through this filter.
 
 **Requirements:**
-- [ ] Implement `Nora.Privacy.Engine` as a GenServer
-- [ ] Define default privacy rules as a data structure (e.g., `%{calendar: :strategic, email: :private, bills: :shared, ...}`)
-- [ ] Create `privacy_rules` table: `user_id`, `data_type`, `tier` (shared/private/strategic), allowing per-user overrides
-- [ ] `check_access/3` — given a user, a data item, and the item's owner, return `:allowed`, `:redacted`, or `:denied`
-- [ ] `redact/2` — transform private data into its strategic version (e.g., health appointment -> "appointment", work meeting -> "busy")
-- [ ] `classify/1` — determine the privacy tier of a data item based on rules
-- [ ] Integrate with Orchestrator: all responses pass through privacy check before being sent
+- [x] Implement `Nora.Privacy.Engine` as a GenServer
+- [x] Define default privacy rules as a data structure (e.g., `%{calendar: :strategic, email: :private, bills: :shared, ...}`)
+- [x] Create `privacy_rules` table: `user_id`, `data_type`, `tier` (shared/private/strategic), allowing per-user overrides
+- [x] `check_access/3` — given a user, a data item, and the item's owner, return `:allowed`, `:redacted`, or `:denied`
+- [x] `redact/2` — transform private data into its strategic version (e.g., health appointment -> "appointment", work meeting -> "busy")
+- [x] `classify/1` — determine the privacy tier of a data item based on rules
+- [x] Integrate with Orchestrator: all responses pass through privacy check before being sent
 
 **Testing:**
-- [ ] Private email content is denied to non-owner
-- [ ] Strategic data is redacted appropriately (appointment title hidden, time visible)
-- [ ] Shared data is accessible to all household users
-- [ ] Custom rules override defaults
-- [ ] Bills detected in one user's email are classified as shared
+- [x] Private email content is denied to non-owner
+- [x] Strategic data is redacted appropriately (appointment title hidden, time visible)
+- [x] Shared data is accessible to all household users
+- [x] Custom rules override defaults
+- [x] Bills detected in one user's email are classified as shared
 
 ---
 

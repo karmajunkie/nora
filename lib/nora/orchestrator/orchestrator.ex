@@ -13,6 +13,7 @@ defmodule Nora.Orchestrator.Orchestrator do
   alias Nora.Config
   alias Nora.LLM
   alias Nora.Orchestrator.{Intent, Response}
+  alias Nora.Privacy.Engine, as: PrivacyEngine
 
   require Logger
 
@@ -79,10 +80,11 @@ defmodule Nora.Orchestrator.Orchestrator do
     case LLM.parse_intent(text) do
       {:ok, %Intent{} = intent} ->
         reply = generate_reply(text, intent, context)
-        update_context(state, user_id, text, reply)
+        filtered_reply = PrivacyEngine.filter_response(reply, user_id, user_id)
+        update_context(state, user_id, text, filtered_reply)
 
         %Response{
-          text: reply,
+          text: filtered_reply,
           intent: intent,
           suggested_actions: []
         }
