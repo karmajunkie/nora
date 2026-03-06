@@ -18,6 +18,7 @@ defmodule Nora.Application do
       # Domain agents and orchestrator
       Nora.Approval.Manager,
       Nora.Calendar.Agent,
+      Nora.Tasks.Agent,
       Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint

@@ -378,21 +378,21 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Build the Task Agent with its local schema and Todoist (personal tasks) integration. Smart routing uses the LLM to classify tasks as personal or work.
 
 **Requirements:**
-- [ ] Implement `Nora.Tasks.Agent` as a GenServer
-- [ ] Create `tasks` table: `user_id`, `source` (todoist/asana), `external_id`, `title`, `description`, `priority`, `due_date`, `status`, `assigned_to`, `delegated_by`, `privacy_tier` (default: `:private`)
-- [ ] Write `Nora.Tasks.Task` schema with changeset
-- [ ] Implement `Nora.Tasks.TodoistAPI` via `Req`: create, complete, update, list tasks
-- [ ] Smart routing: LLM classifies tasks as personal (-> Todoist) or work (-> Asana) based on content
-- [ ] Priority surfacing: expose high-priority due-today tasks for the Briefing Agent
-- [ ] Todoist migration: import existing tasks during setup
-- [ ] Sync: Oban worker (`Nora.Tasks.SyncWorker`) periodically pulls task updates from Todoist
+- [x] Implement `Nora.Tasks.Agent` as a GenServer
+- [x] Create `tasks` table: `user_id`, `source` (todoist/asana), `external_id`, `title`, `description`, `priority`, `due_date`, `status`, `assigned_to`, `delegated_by`, `privacy_tier` (default: `:private`)
+- [x] Write `Nora.Tasks.Task` schema with changeset
+- [x] Implement `Nora.Tasks.TodoistAPI` via `Req`: create, complete, update, list tasks
+- [x] Smart routing: LLM classifies tasks as personal (-> Todoist) or work (-> Asana) based on content
+- [x] Priority surfacing: expose high-priority due-today tasks for the Briefing Agent
+- [x] Todoist migration: import existing tasks during setup
+- [x] Sync: Oban worker (`Nora.Tasks.SyncWorker`) periodically pulls task updates from Todoist
 
 **Testing:**
-- [ ] Creating a personal task routes to Todoist (mock TodoistAPI)
-- [ ] Smart routing correctly classifies personal vs work tasks (mock LLM)
-- [ ] Priority surfacing correctly identifies urgent due-today tasks
-- [ ] Todoist sync updates local cache (mock TodoistAPI)
-- [ ] Tasks schema validates required fields and rejects invalid data
+- [x] Creating a personal task routes to Todoist (mock TodoistAPI)
+- [x] Smart routing correctly classifies personal vs work tasks (mock LLM)
+- [x] Priority surfacing correctly identifies urgent due-today tasks
+- [x] Todoist sync updates local cache (mock TodoistAPI)
+- [x] Tasks schema validates required fields and rejects invalid data
 
 ---
 

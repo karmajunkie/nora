@@ -43,6 +43,7 @@ config :nora, :sms_provider, Nora.Channels.MockSMS
 config :nora, :transcription_provider, Nora.Channels.MockTranscription
 config :nora, :oauth_http, Nora.Accounts.MockOAuthHTTP
 config :nora, :google_calendar_api, Nora.Calendar.MockGoogleCalendarAPI
+config :nora, :todoist_api, Nora.Tasks.MockTodoistAPI
 
 # Disable Oban job processing in tests — we invoke workers manually
 config :nora, Oban, testing: :manual
