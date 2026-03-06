@@ -356,20 +356,20 @@ Nora can take real actions with human approval. Calendar, tasks, and the approva
 **Context:** Connect the Calendar Agent to Google Calendar via REST API. Mutations go through the Approval Manager. A sync Oban job keeps the local cache fresh.
 
 **Requirements:**
-- [ ] Implement `Nora.Calendar.GoogleAPI` module using `Req` — `create_event/1`, `update_event/2`, `delete_event/1`, `list_events/3`
-- [ ] `create_event/2` Agent API — propose event creation (goes through ApprovalManager, executes via GoogleAPI on approval)
-- [ ] `update_event/2` Agent API — propose event modification
-- [ ] `delete_event/2` Agent API — propose event deletion
-- [ ] Sync: Oban worker (`Nora.Calendar.SyncWorker`) periodically pulls events from Google Calendar and upserts into local cache
-- [ ] Handle Google Calendar webhook notifications for real-time sync (or polling fallback every 10 minutes)
-- [ ] Use `Nora.Accounts.get_oauth_token/2` for auth; handle token refresh on 401
+- [x] Implement `Nora.Calendar.GoogleAPI` module using `Req` — `create_event/1`, `update_event/2`, `delete_event/1`, `list_events/3`
+- [x] `create_event/2` Agent API — propose event creation (goes through ApprovalManager, executes via GoogleAPI on approval)
+- [x] `update_event/2` Agent API — propose event modification
+- [x] `delete_event/2` Agent API — propose event deletion
+- [x] Sync: Oban worker (`Nora.Calendar.SyncWorker`) periodically pulls events from Google Calendar and upserts into local cache
+- [x] Handle Google Calendar webhook notifications for real-time sync (or polling fallback every 10 minutes)
+- [x] Use `Nora.Accounts.get_oauth_token/2` for auth; handle token refresh on 401
 
 **Testing:**
-- [ ] Creating an event goes through approval flow, then creates in Google Calendar on approval (mock GoogleAPI)
-- [ ] Sync worker fetches events and upserts into local cache (mock GoogleAPI)
-- [ ] OAuth token refresh works when token expires (mock refresh call)
-- [ ] GoogleAPI errors return `{:error, reason}` without crashing the agent
-- [ ] Deleted events in Google Calendar are removed from local cache during sync
+- [x] Creating an event goes through approval flow, then creates in Google Calendar on approval (mock GoogleAPI)
+- [x] Sync worker fetches events and upserts into local cache (mock GoogleAPI)
+- [x] OAuth token refresh works when token expires (mock refresh call)
+- [x] GoogleAPI errors return `{:error, reason}` without crashing the agent
+- [x] Deleted events in Google Calendar are removed from local cache during sync
 
 ---
 
