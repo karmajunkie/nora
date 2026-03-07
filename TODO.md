@@ -566,19 +566,19 @@ Nora becomes proactive and household-aware.
 **Context:** Auto-generate grocery lists from the meal plan, manage staple items, and collect meal ratings for preference learning.
 
 **Requirements:**
-- [ ] Create `grocery_items` table: `meal_id` (nullable for staples), `ingredient`, `quantity`, `unit`, `checked` (boolean), `is_staple` (boolean), `store` (optional)
-- [ ] Grocery list auto-generation from meal plan — consolidated and deduplicated across all meals in the week
-- [ ] Staples list: always-needed items auto-added to every grocery run
-- [ ] Duplicate ingredient merging (e.g., two recipes needing onions -> one combined entry)
-- [ ] Meal rating: after dinner, SMS asks for thumbs up/down, stores for preference learning
-- [ ] Grocery list is shared data
+- [x] Create `grocery_items` table: `meal_id` (nullable for staples), `ingredient`, `quantity`, `unit`, `checked` (boolean), `is_staple` (boolean), `store` (optional)
+- [x] Grocery list auto-generation from meal plan — consolidated and deduplicated across all meals in the week
+- [x] Staples list: always-needed items auto-added to every grocery run
+- [x] Duplicate ingredient merging (e.g., two recipes needing onions -> one combined entry)
+- [x] Meal rating: after dinner, SMS asks for thumbs up/down, stores for preference learning
+- [x] Grocery list is shared data
 
 **Testing:**
-- [ ] Grocery list consolidates ingredients across multiple meals
-- [ ] Staple items appear on every grocery list
-- [ ] Duplicate grocery items are merged with combined quantities
-- [ ] Meal ratings are stored and accessible
-- [ ] Grocery items can be checked off (`:checked` field)
+- [x] Grocery list consolidates ingredients across multiple meals
+- [x] Staple items appear on every grocery list
+- [x] Duplicate grocery items are merged with combined quantities
+- [x] Meal ratings are stored and accessible
+- [x] Grocery items can be checked off (`:checked` field)
 
 ---
 

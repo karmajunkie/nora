@@ -100,6 +100,61 @@ defmodule Nora.Meals.Agent do
     GenServer.call(__MODULE__, {:generate_meal_plan, user_id, start_date}, 30_000)
   end
 
+  @doc """
+  Create a grocery item (e.g., a staple).
+
+  Returns `{:ok, item}` or `{:error, changeset}`.
+  """
+  @spec create_grocery_item(map()) ::
+          {:ok, Meals.GroceryItem.t()} | {:error, Ecto.Changeset.t()}
+  def create_grocery_item(attrs) do
+    GenServer.call(__MODULE__, {:create_grocery_item, attrs})
+  end
+
+  @doc """
+  List all grocery items (shared data).
+
+  Returns `{:ok, items}`.
+  """
+  @spec list_grocery_items() :: {:ok, [Meals.GroceryItem.t()]}
+  def list_grocery_items do
+    GenServer.call(__MODULE__, :list_grocery_items)
+  end
+
+  @doc """
+  Check or uncheck a grocery item by ID.
+
+  Returns `{:ok, item}` or `{:error, :not_found}`.
+  """
+  @spec check_grocery_item(integer(), boolean()) ::
+          {:ok, Meals.GroceryItem.t()} | {:error, :not_found}
+  def check_grocery_item(item_id, checked) do
+    GenServer.call(__MODULE__, {:check_grocery_item, item_id, checked})
+  end
+
+  @doc """
+  Generate a grocery list for meals in a given week (starting from date).
+
+  Uses the LLM to extract ingredients, consolidates duplicates,
+  and includes staple items. Returns `{:ok, items}` or `{:error, reason}`.
+  """
+  @spec generate_grocery_list(Date.t()) ::
+          {:ok, [Meals.GroceryItem.t()]} | {:error, term()}
+  def generate_grocery_list(start_date) do
+    GenServer.call(__MODULE__, {:generate_grocery_list, start_date}, 30_000)
+  end
+
+  @doc """
+  Rate a meal by ID with a score from 1 to 5.
+
+  Returns `{:ok, meal}` or `{:error, :not_found | changeset}`.
+  """
+  @spec rate_meal(integer(), integer()) ::
+          {:ok, Meals.Meal.t()} | {:error, :not_found | Ecto.Changeset.t()}
+  def rate_meal(meal_id, rating) do
+    GenServer.call(__MODULE__, {:rate_meal, meal_id, rating})
+  end
+
   # ── Callbacks ───────────────────────────────────────────────
 
   @impl true
@@ -152,6 +207,41 @@ defmodule Nora.Meals.Agent do
   def handle_call({:generate_meal_plan, user_id, start_date}, _from, state) do
     result = do_generate_meal_plan(user_id, start_date)
     {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:create_grocery_item, attrs}, _from, state) do
+    result = Meals.create_grocery_item(attrs)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call(:list_grocery_items, _from, state) do
+    items = Meals.list_grocery_items()
+    {:reply, {:ok, items}, state}
+  end
+
+  @impl true
+  def handle_call({:check_grocery_item, item_id, checked}, _from, state) do
+    case Meals.get_grocery_item(item_id) do
+      nil -> {:reply, {:error, :not_found}, state}
+      item -> {:reply, Meals.update_grocery_item(item, %{checked: checked}), state}
+    end
+  end
+
+  @impl true
+  def handle_call({:generate_grocery_list, start_date}, _from, state) do
+    meals = Meals.list_meals_for_week(start_date)
+    result = Meals.generate_grocery_list(meals)
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:rate_meal, meal_id, rating}, _from, state) do
+    case Meals.get_meal(meal_id) do
+      nil -> {:reply, {:error, :not_found}, state}
+      meal -> {:reply, Meals.rate_meal(meal, rating), state}
+    end
   end
 
   # ── Private ─────────────────────────────────────────────────
