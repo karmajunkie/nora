@@ -823,27 +823,27 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Build the remaining dashboard sections — personal views (health, habits, preferences) and shared views (finance, social).
 
 **Requirements:**
-- [ ] **Bills & subscriptions:** Shared financial overview with due dates and status
-- [ ] **Contacts:** Birthday list, gift history, upcoming RSVPs
-- [ ] **Habits & routines:** Streaks, completion tracking, routine management (per-user, private)
-- [ ] **Learned preferences:** View and edit what the assistant has learned (per user, private)
-- [ ] Privacy enforcement: habits and preferences only visible to the owning user
-- [ ] Preferences can be edited and deleted
-- [ ] Mobile-responsive layout
+- [x] **Bills & subscriptions:** Shared financial overview with due dates and status
+- [x] **Contacts:** Birthday list, gift history, upcoming RSVPs
+- [x] **Habits & routines:** Streaks, completion tracking, routine management (per-user, private)
+- [x] **Learned preferences:** View and edit what the assistant has learned (per user, private)
+- [x] Privacy enforcement: habits and preferences only visible to the owning user
+- [x] Preferences can be edited and deleted
+- [x] Mobile-responsive layout
 
 **Testing:**
-- [ ] Bills section shows shared financial data to both users
-- [ ] Contacts section shows birthdays and gift history
-- [ ] Habits section shows streaks and is private to the owning user
-- [ ] Preferences can be viewed, edited, and deleted
-- [ ] Dashboard is usable on mobile viewports
+- [x] Bills section shows shared financial data to both users
+- [x] Contacts section shows birthdays and gift history
+- [x] Habits section shows streaks and is private to the owning user
+- [x] Preferences can be viewed, edited, and deleted
+- [x] Dashboard is usable on mobile viewports
 
 **Playwright:**
-- [ ] Bills section displays shared financial data to both users
-- [ ] Contacts section shows birthdays and gift history
-- [ ] Habits section is private — User A cannot see User B's habits
-- [ ] Preferences can be viewed, edited, and deleted
-- [ ] Dashboard sections render correctly on mobile viewport (375px width)
+- [x] Bills section displays shared financial data to both users
+- [x] Contacts section shows birthdays and gift history
+- [x] Habits section is private — User A cannot see User B's habits
+- [x] Preferences can be viewed, edited, and deleted
+- [x] Dashboard sections render correctly on mobile viewport (375px width)
 
 ---
 

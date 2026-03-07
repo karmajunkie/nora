@@ -19,15 +19,20 @@ defmodule NoraWeb.DashboardLive do
   alias Nora.Config
   alias Nora.Conversations
   alias Nora.Family
+  alias Nora.Finance
+  alias Nora.Health
   alias Nora.LifeAdmin
   alias Nora.Meals
   alias Nora.Orchestrator.Orchestrator
+  alias Nora.Preferences
   alias Nora.Repo
+  alias Nora.Routines
+  alias Nora.Social
   alias Nora.Tasks
 
   on_mount {NoraWeb.UserAuth, :ensure_authenticated}
 
-  @valid_tabs ~w(today chat meals family life_admin approvals history)
+  @valid_tabs ~w(today chat meals family life_admin approvals history health finance social habits preferences)
 
   # ── Lifecycle ────────────────────────────────────────────────
 
@@ -52,6 +57,7 @@ defmodule NoraWeb.DashboardLive do
       |> assign(:active_tab, "today")
       |> assign(:history_filter, %{agent: "", status: ""})
       |> assign(:editing_meal_id, nil)
+      |> assign(:editing_pref_id, nil)
       |> stream(:conversations, conversations)
       |> load_tab_data("today", user)
 
@@ -203,6 +209,59 @@ defmodule NoraWeb.DashboardLive do
     {:noreply, socket}
   end
 
+  def handle_event("edit_pref", %{"id" => id}, socket) do
+    user = socket.assigns.current_scope.user
+    pref = Preferences.get_preference(String.to_integer(id))
+
+    if pref && pref.user_id == user.id do
+      form = pref |> Preferences.change_preference(%{}) |> to_form(as: :preference)
+
+      socket =
+        socket
+        |> assign(:editing_pref_id, pref.id)
+        |> assign(:pref_form, form)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("cancel_edit_pref", _params, socket) do
+    {:noreply, assign(socket, :editing_pref_id, nil)}
+  end
+
+  def handle_event("save_pref", %{"preference" => pref_params}, socket) do
+    user = socket.assigns.current_scope.user
+    pref_id = socket.assigns.editing_pref_id
+    pref = Preferences.get_preference(pref_id)
+
+    if pref && pref.user_id == user.id do
+      {:ok, _updated} = Preferences.update_preference(pref, pref_params)
+
+      socket =
+        socket
+        |> assign(:editing_pref_id, nil)
+        |> load_tab_data("preferences", user)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("delete_pref", %{"id" => id}, socket) do
+    user = socket.assigns.current_scope.user
+    pref = Preferences.get_preference(String.to_integer(id))
+
+    if pref && pref.user_id == user.id do
+      {:ok, _deleted} = Preferences.delete_preference(pref)
+      {:noreply, load_tab_data(socket, "preferences", user)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   # ── PubSub Info ──────────────────────────────────────────────
 
   @impl true
@@ -320,6 +379,39 @@ defmodule NoraWeb.DashboardLive do
     assign(socket, :life_admin_items, items)
   end
 
+  defp load_tab_data(socket, "health", user) do
+    records = Health.list_records(user.id)
+    assign(socket, :health_records, records)
+  end
+
+  defp load_tab_data(socket, "finance", _user) do
+    bills = Finance.list_bills()
+    subscriptions = Finance.list_subscriptions()
+
+    socket
+    |> assign(:bills, bills)
+    |> assign(:subscriptions, subscriptions)
+  end
+
+  defp load_tab_data(socket, "social", _user) do
+    contacts = Social.list_contacts() |> Nora.Repo.preload(:gifts)
+    rsvps = Social.list_rsvps()
+
+    socket
+    |> assign(:contacts, contacts)
+    |> assign(:rsvps, rsvps)
+  end
+
+  defp load_tab_data(socket, "habits", user) do
+    habits = Routines.list_habits_for_user(user.id)
+    assign(socket, :habits, habits)
+  end
+
+  defp load_tab_data(socket, "preferences", user) do
+    preferences = Preferences.list_preferences(user.id)
+    assign(socket, :preferences, preferences)
+  end
+
   defp load_tab_data(socket, _tab, _user), do: socket
 
   defp reload_approvals(socket, user) do
@@ -433,6 +525,16 @@ defmodule NoraWeb.DashboardLive do
     %{id: "nav-chat", label: "Chat", icon: "hero-chat-bubble-left-right", tab: "chat"},
     %{id: "nav-meals", label: "Meals", icon: "hero-cake", tab: "meals"},
     %{id: "nav-family", label: "Family", icon: "hero-user-group", tab: "family"},
+    %{
+      id: "nav-life-admin",
+      label: "LifeAdmin",
+      icon: "hero-clipboard-document-check",
+      tab: "life_admin"
+    },
+    %{id: "nav-health", label: "Health", icon: "hero-heart", tab: "health"},
+    %{id: "nav-finance", label: "Finance", icon: "hero-banknotes", tab: "finance"},
+    %{id: "nav-social", label: "Social", icon: "hero-globe-alt", tab: "social"},
+    %{id: "nav-habits", label: "Habits", icon: "hero-fire", tab: "habits"},
     %{id: "nav-approvals", label: "Approvals", icon: "hero-check-circle", tab: "approvals"},
     %{id: "nav-history", label: "History", icon: "hero-clock", tab: "history"},
     %{id: "nav-preferences", label: "Preferences", icon: "hero-cog-6-tooth", tab: "preferences"}
@@ -991,6 +1093,313 @@ defmodule NoraWeb.DashboardLive do
     """
   end
 
+  defp render_tab(%{active_tab: "health"} = assigns) do
+    ~H"""
+    <div id="health-view" class="space-y-4">
+      <h2 class="text-lg font-semibold flex items-center gap-2">
+        <.icon name="hero-heart" class="size-5" /> Health Records
+      </h2>
+      <%= if @health_records == [] do %>
+        <p class="text-base-content/50 text-sm">No health records yet.</p>
+      <% else %>
+        <div class="space-y-2">
+          <div
+            :for={record <- @health_records}
+            id={"health-#{record.id}"}
+            class="card card-border bg-base-100 p-3"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="badge badge-sm badge-outline mr-2">{record.record_type}</span>
+                <span class="font-medium">{record.description}</span>
+              </div>
+              <span :if={record.next_date} class="text-sm text-base-content/60">
+                {Elixir.Calendar.strftime(record.next_date, "%b %d, %Y")}
+              </span>
+            </div>
+            <p :if={record.provider} class="text-sm text-base-content/60 mt-1">
+              {record.provider}
+            </p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "finance"} = assigns) do
+    ~H"""
+    <div id="finance-view" class="space-y-6">
+      <%!-- Bills --%>
+      <section id="bills-section">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-banknotes" class="size-5" /> Bills
+        </h2>
+        <%= if @bills == [] do %>
+          <p class="text-base-content/50 text-sm">No bills tracked yet.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={bill <- @bills}
+              id={"bill-#{bill.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium">{bill.payee}</span>
+                  <span class={["badge badge-sm", bill_status_class(bill.status)]}>
+                    {bill.status}
+                  </span>
+                </div>
+                <div class="text-right">
+                  <span class="font-semibold">${bill.amount}</span>
+                  <p :if={bill.due_date} class="text-xs text-base-content/50">
+                    Due {Elixir.Calendar.strftime(bill.due_date, "%b %d")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </section>
+
+      <%!-- Subscriptions --%>
+      <section id="subscriptions-section">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-arrow-path" class="size-5" /> Subscriptions
+        </h2>
+        <%= if @subscriptions == [] do %>
+          <p class="text-base-content/50 text-sm">No subscriptions tracked yet.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={sub <- @subscriptions}
+              id={"sub-#{sub.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-medium">{sub.service_name}</span>
+                  <span class="badge badge-sm badge-ghost ml-2">{sub.frequency}</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-semibold">${sub.amount}</span>
+                  <p :if={sub.next_renewal_date} class="text-xs text-base-content/50">
+                    Renews {Elixir.Calendar.strftime(sub.next_renewal_date, "%b %d")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "social"} = assigns) do
+    ~H"""
+    <div id="social-view" class="space-y-6">
+      <%!-- Contacts with birthdays --%>
+      <section id="contacts-section">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-globe-alt" class="size-5" /> Contacts
+        </h2>
+        <%= if @contacts == [] do %>
+          <p class="text-base-content/50 text-sm">No contacts added yet.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={contact <- @contacts}
+              id={"contact-#{contact.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <div class="flex items-center justify-between mb-1">
+                <div>
+                  <span class="font-medium">{contact.name}</span>
+                  <span class="text-sm text-base-content/60 ml-2">({contact.relationship})</span>
+                </div>
+                <span :if={contact.birthday} class="text-sm text-base-content/60">
+                  <.icon name="hero-cake" class="size-3 inline" />
+                  {Elixir.Calendar.strftime(contact.birthday, "%b %d")}
+                </span>
+              </div>
+              <%= if contact.gifts != [] do %>
+                <div class="mt-2 border-t border-base-200 pt-2">
+                  <p class="text-xs font-semibold text-base-content/50 mb-1">Gift History</p>
+                  <div class="space-y-1">
+                    <div
+                      :for={gift <- Enum.take(contact.gifts, 3)}
+                      class="text-sm text-base-content/70 flex justify-between"
+                    >
+                      <span>{gift.description}</span>
+                      <span class="text-base-content/40">{gift.occasion}</span>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </section>
+
+      <%!-- RSVPs --%>
+      <section id="rsvps-section">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-envelope" class="size-5" /> Upcoming RSVPs
+        </h2>
+        <%= if @rsvps == [] do %>
+          <p class="text-base-content/50 text-sm">No RSVPs pending.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={rsvp <- @rsvps}
+              id={"rsvp-#{rsvp.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-medium">{rsvp.event_name}</span>
+                  <span class="text-sm text-base-content/60 ml-2">hosted by {rsvp.host}</span>
+                </div>
+                <span class={["badge badge-sm", rsvp_status_class(rsvp.status)]}>
+                  {rsvp.status}
+                </span>
+              </div>
+              <div class="flex items-center gap-4 text-sm text-base-content/60 mt-1">
+                <span :if={rsvp.date}>
+                  <.icon name="hero-calendar-days" class="size-3 inline" />
+                  {Elixir.Calendar.strftime(rsvp.date, "%b %d")}
+                </span>
+                <span :if={rsvp.deadline}>
+                  RSVP by {Elixir.Calendar.strftime(rsvp.deadline, "%b %d")}
+                </span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "habits"} = assigns) do
+    ~H"""
+    <div id="habits-view" class="space-y-4">
+      <h2 class="text-lg font-semibold flex items-center gap-2">
+        <.icon name="hero-fire" class="size-5" /> Habits & Routines
+      </h2>
+      <%= if @habits == [] do %>
+        <p class="text-base-content/50 text-sm">No habits tracked yet.</p>
+      <% else %>
+        <div class="space-y-2">
+          <div
+            :for={habit <- @habits}
+            id={"habit-#{habit.id}"}
+            class="card card-border bg-base-100 p-3"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-medium">{habit.name}</span>
+                <span class="badge badge-sm badge-ghost ml-2">{habit.goal_frequency}</span>
+                <span :if={not habit.active} class="badge badge-sm badge-warning ml-1">
+                  paused
+                </span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-center">
+                  <span class="text-lg font-bold text-primary">{habit.current_streak}</span>
+                  <p class="text-xs text-base-content/50">streak</p>
+                </div>
+                <div class="text-center">
+                  <span class="text-lg font-bold text-base-content/70">{habit.best_streak}</span>
+                  <p class="text-xs text-base-content/50">best</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "preferences"} = assigns) do
+    ~H"""
+    <div id="preferences-view" class="space-y-4">
+      <h2 class="text-lg font-semibold flex items-center gap-2">
+        <.icon name="hero-cog-6-tooth" class="size-5" /> Learned Preferences
+      </h2>
+      <%= if @preferences == [] do %>
+        <p class="text-base-content/50 text-sm">No preferences learned yet.</p>
+      <% else %>
+        <div class="space-y-2">
+          <div
+            :for={pref <- @preferences}
+            id={"pref-#{pref.id}"}
+            class="card card-border bg-base-100 p-3"
+          >
+            <%= if @editing_pref_id == pref.id do %>
+              <.form
+                for={@pref_form}
+                id={"pref-edit-form-#{pref.id}"}
+                phx-submit="save_pref"
+                class="space-y-2"
+              >
+                <.input field={@pref_form[:value]} type="text" label="Value" />
+                <div class="flex gap-2">
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    phx-click="cancel_edit_pref"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </.form>
+            <% else %>
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="badge badge-sm badge-outline mr-2">{pref.category}</span>
+                  <span class="font-medium">{pref.key}</span>
+                  <span class="text-base-content/60 ml-2">= {pref.value}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span
+                    :if={pref.confidence < 1.0}
+                    class="text-xs text-base-content/40 mr-2"
+                    title="Confidence score"
+                  >
+                    {Float.round(pref.confidence * 100, 0)}%
+                  </span>
+                  <button
+                    id={"edit-pref-#{pref.id}"}
+                    phx-click="edit_pref"
+                    phx-value-id={pref.id}
+                    class="btn btn-ghost btn-xs"
+                  >
+                    <.icon name="hero-pencil-square" class="size-4" />
+                  </button>
+                  <button
+                    id={"delete-pref-#{pref.id}"}
+                    phx-click="delete_pref"
+                    phx-value-id={pref.id}
+                    class="btn btn-ghost btn-xs text-error"
+                    data-confirm="Delete this preference?"
+                  >
+                    <.icon name="hero-trash" class="size-4" />
+                  </button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
   defp render_tab(assigns) do
     ~H"""
     <div class="text-center py-12 text-base-content/50">
@@ -1010,6 +1419,24 @@ defmodule NoraWeb.DashboardLive do
       diff < 24 -> "badge-error"
       diff < 72 -> "badge-warning"
       true -> "badge-ghost"
+    end
+  end
+
+  defp bill_status_class(status) do
+    case status do
+      "paid" -> "badge-success"
+      "overdue" -> "badge-error"
+      "pending" -> "badge-warning"
+      _ -> "badge-ghost"
+    end
+  end
+
+  defp rsvp_status_class(status) do
+    case status do
+      "accepted" -> "badge-success"
+      "declined" -> "badge-error"
+      "pending" -> "badge-warning"
+      _ -> "badge-ghost"
     end
   end
 
