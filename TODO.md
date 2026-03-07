@@ -951,31 +951,31 @@ Nora gets smarter and gets a physical presence in the home.
 **Context:** The first-run experience for new installations. A LiveView flow that collects all the configuration needed to get the assistant running.
 
 **Requirements:**
-- [ ] Create `NoraWeb.SetupWizardLive` — a multi-step LiveView form
-- [ ] Step 1: Assistant name and personality preferences
-- [ ] Step 2: Household members — names, phone numbers, email addresses, timezones
-- [ ] Step 3: API keys — LLM provider, Twilio, Google OAuth, weather
-- [ ] Step 4: Integrations — Todoist API token, Asana access token (optional)
-- [ ] Step 5: Family members — kids/dependents with names, schools, dietary constraints
-- [ ] Step 6: VIP email senders per user
-- [ ] Step 7: Briefing times per user, location for weather
-- [ ] Wizard creates user accounts, stores config, and redirects to the dashboard
-- [ ] Only accessible on first run (no existing users in the database)
-- [ ] Validate API keys by making test calls where possible
+- [x] Create `NoraWeb.SetupWizardLive` — a multi-step LiveView form
+- [x] Step 1: Assistant name and personality preferences
+- [x] Step 2: Household members — names, phone numbers, email addresses, timezones
+- [x] Step 3: API keys — LLM provider, Twilio, Google OAuth, weather
+- [x] Step 4: Integrations — Todoist API token, Asana access token (optional)
+- [x] Step 5: Family members — kids/dependents with names, schools, dietary constraints
+- [x] Step 6: VIP email senders per user
+- [x] Step 7: Briefing times per user, location for weather
+- [x] Wizard creates user accounts, stores config, and redirects to the dashboard
+- [x] Only accessible on first run (no existing users in the database)
+- [x] Validate API keys by making test calls where possible
 
 **Testing:**
-- [ ] Setup wizard completes successfully and creates user accounts
-- [ ] Wizard is only accessible when no users exist
-- [ ] All configuration is correctly stored after completion
-- [ ] Invalid API keys are caught and reported
-- [ ] Wizard redirects to dashboard after completion
+- [x] Setup wizard completes successfully and creates user accounts
+- [x] Wizard is only accessible when no users exist
+- [x] All configuration is correctly stored after completion
+- [x] Invalid API keys are caught and reported
+- [x] Wizard redirects to dashboard after completion
 
 **Playwright:**
-- [ ] Fresh install (no users) shows the setup wizard at first visit
-- [ ] Completing all wizard steps creates users and redirects to dashboard
-- [ ] Wizard validates required fields and shows errors for missing data
-- [ ] Invalid API keys show validation errors
-- [ ] Wizard is not accessible after setup is complete (redirects to dashboard)
+- [x] Fresh install (no users) shows the setup wizard at first visit
+- [x] Completing all wizard steps creates users and redirects to dashboard
+- [x] Wizard validates required fields and shows errors for missing data
+- [x] Invalid API keys show validation errors
+- [x] Wizard is not accessible after setup is complete (redirects to dashboard)
 
 ---
 

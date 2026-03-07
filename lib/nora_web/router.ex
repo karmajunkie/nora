@@ -26,6 +26,7 @@ defmodule NoraWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    live "/setup", SetupWizardLive
     live "/dashboard/home", HomeDashboardLive
   end
 
