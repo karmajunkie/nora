@@ -17,8 +17,10 @@ defmodule Nora.Application do
       {Oban, Application.fetch_env!(:nora, Oban)},
       # Domain agents and orchestrator
       Nora.Approval.Manager,
+      Nora.Email.SenderCache,
       Nora.Calendar.Agent,
       Nora.Tasks.Agent,
+      Nora.Email.Agent,
       Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint

@@ -450,22 +450,22 @@ Nora becomes proactive and household-aware.
 **Context:** Set up the Email Agent's data layer, VIP sender management, and Gmail polling infrastructure. This step connects to Gmail and fetches emails but doesn't classify them yet.
 
 **Requirements:**
-- [ ] Implement `Nora.Email.Agent` as a GenServer
-- [ ] Create `emails` table: `user_id`, `gmail_id`, `from`, `to`, `subject`, `snippet`, `tier` (1/2/3/ignored), `action_items` (jsonb), `needs_reply` (boolean), `last_reply_at`, `processed_at`
-- [ ] Create `vip_senders` table: `user_id`, `email_address`, `name`, `tier_override`
-- [ ] Write schemas with changesets for both tables
-- [ ] Implement Gmail API client (`Nora.Email.GmailAPI`) with `gmail.readonly` scope via `Req`
-- [ ] Email polling: Oban recurring job (`Nora.Email.PollWorker`, every 5 minutes) fetches new emails since last poll
-- [ ] VIP sender CRUD: `Nora.Email.VIP` module for managing the VIP list
-- [ ] Create ETS-based sender classification cache (`Nora.Email.SenderCache`) — known senders skip LLM classification
-- [ ] Store fetched emails in the `emails` table with tier initially unset
+- [x] Implement `Nora.Email.Agent` as a GenServer
+- [x] Create `emails` table: `user_id`, `gmail_id`, `from`, `to`, `subject`, `snippet`, `tier` (1/2/3/ignored), `action_items` (jsonb), `needs_reply` (boolean), `last_reply_at`, `processed_at`
+- [x] Create `vip_senders` table: `user_id`, `email_address`, `name`, `tier_override`
+- [x] Write schemas with changesets for both tables
+- [x] Implement Gmail API client (`Nora.Email.GmailAPI`) with `gmail.readonly` scope via `Req`
+- [x] Email polling: Oban recurring job (`Nora.Email.PollWorker`, every 5 minutes) fetches new emails since last poll
+- [x] VIP sender CRUD: `Nora.Email.VIP` module for managing the VIP list
+- [x] Create ETS-based sender classification cache (`Nora.Email.SenderCache`) — known senders skip LLM classification
+- [x] Store fetched emails in the `emails` table with tier initially unset
 
 **Testing:**
-- [ ] Emails can be fetched from Gmail API (mock GmailAPI)
-- [ ] Polling job runs and processes only new emails since last poll
-- [ ] VIP senders can be added, queried, and removed
-- [ ] Sender cache stores and retrieves classifications
-- [ ] Email schema validates required fields
+- [x] Emails can be fetched from Gmail API (mock GmailAPI)
+- [x] Polling job runs and processes only new emails since last poll
+- [x] VIP senders can be added, queried, and removed
+- [x] Sender cache stores and retrieves classifications
+- [x] Email schema validates required fields
 
 ---
 
