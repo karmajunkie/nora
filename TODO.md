@@ -858,26 +858,26 @@ Nora gets smarter and gets a physical presence in the home.
 **Context:** Enable voice input from the iPhone action button. Audio is sent to the Phoenix API, transcribed by faster-whisper via Pythonx, then processed by the Orchestrator.
 
 **Requirements:**
-- [ ] Define `Nora.Channels.TranscriptionProvider` behaviour with callback: `transcribe/2`
-- [ ] Implement `Nora.Channels.Transcription.OpenAI` using Req to call OpenAI Whisper API
-- [ ] Install faster-whisper Python package and configure Pythonx
-- [ ] Implement `Nora.Channels.Transcription.Local` wrapping Pythonx calls to faster-whisper
-- [ ] Create `Nora.Channels.Transcription` facade that reads config and delegates
-- [ ] `transcribe/1` — accepts audio binary (WAV/M4A), returns `{:ok, text}` or `{:error, reason}`
-- [ ] Configurable model size: `config :nora, :whisper_model, "base"` (tiny/base/small)
-- [ ] Update the API endpoint to accept multipart audio uploads
-- [ ] Pipeline: receive audio -> transcribe -> pass text to Orchestrator -> return response
-- [ ] Update iPhone Shortcut documentation for audio recording + upload
-- [ ] Fallback: if local transcription fails, optionally call OpenAI Whisper API
-- [ ] Set up Mox mock: `Nora.Channels.MockTranscription` for the behaviour
+- [x] Define `Nora.Channels.TranscriptionProvider` behaviour with callback: `transcribe/2`
+- [x] Implement `Nora.Channels.Transcription.OpenAI` using Req to call OpenAI Whisper API
+- [x] Install faster-whisper Python package and configure Pythonx
+- [x] Implement `Nora.Channels.Transcription.Local` wrapping Pythonx calls to faster-whisper
+- [x] Create `Nora.Channels.Transcription` facade that reads config and delegates
+- [x] `transcribe/1` — accepts audio binary (WAV/M4A), returns `{:ok, text}` or `{:error, reason}`
+- [x] Configurable model size: `config :nora, :whisper_model, "base"` (tiny/base/small)
+- [x] Update the API endpoint to accept multipart audio uploads
+- [x] Pipeline: receive audio -> transcribe -> pass text to Orchestrator -> return response
+- [x] Update iPhone Shortcut documentation for audio recording + upload
+- [x] Fallback: if local transcription fails, optionally call OpenAI Whisper API
+- [x] Set up Mox mock: `Nora.Channels.MockTranscription` for the behaviour
 
 **Testing:**
-- [ ] Audio file is transcribed to text correctly (mock transcription provider)
-- [ ] Different audio formats (WAV, M4A) are handled
-- [ ] Transcription errors return graceful fallback
-- [ ] API endpoint accepts multipart audio and returns text response
-- [ ] Configurable model size works (switching between tiny/base/small)
-- [ ] End-to-end: record audio -> upload -> transcribe -> Orchestrator -> response
+- [x] Audio file is transcribed to text correctly (mock transcription provider)
+- [x] Different audio formats (WAV, M4A) are handled
+- [x] Transcription errors return graceful fallback
+- [x] API endpoint accepts multipart audio and returns text response
+- [x] Configurable model size works (switching between tiny/base/small)
+- [x] End-to-end: record audio -> upload -> transcribe -> Orchestrator -> response
 
 ---
 

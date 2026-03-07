@@ -9,6 +9,7 @@ defmodule NoraWeb.API.MessageController do
 
   use NoraWeb, :controller
 
+  alias Nora.Channels.Transcription
   alias Nora.Conversations
   alias Nora.Orchestrator.Orchestrator
 
@@ -40,6 +41,44 @@ defmodule NoraWeb.API.MessageController do
     |> json(%{error: "missing_text"})
   end
 
+  @doc """
+  Process an inbound audio message.
+
+  Expects a multipart upload with an `"audio"` file field.
+  Transcribes the audio, routes through the Orchestrator,
+  and returns the response along with the transcribed text.
+  """
+  @spec create_audio(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def create_audio(conn, %{"audio" => %Plug.Upload{} = upload}) do
+    user = conn.assigns.api_user
+
+    with {:ok, audio_data} <- File.read(upload.path),
+         format <- extract_format(upload),
+         {:ok, text} <- Transcription.transcribe(audio_data, format: format),
+         {:ok, response} <- Orchestrator.process_message(user.id, text, :api) do
+      persist_conversations(user.id, text, response)
+
+      conn
+      |> put_status(200)
+      |> json(%{
+        response: response.text,
+        transcription: text,
+        intent: serialize_intent(response.intent)
+      })
+    else
+      {:error, reason} ->
+        conn
+        |> put_status(422)
+        |> json(%{error: "transcription_failed", details: inspect(reason)})
+    end
+  end
+
+  def create_audio(conn, _params) do
+    conn
+    |> put_status(422)
+    |> json(%{error: "missing_audio"})
+  end
+
   defp persist_conversations(user_id, inbound_text, response) do
     Conversations.create_conversation(%{
       user_id: user_id,
@@ -56,6 +95,18 @@ defmodule NoraWeb.API.MessageController do
       content: response.text
     })
   end
+
+  defp extract_format(%Plug.Upload{filename: filename}) when is_binary(filename) do
+    filename
+    |> Path.extname()
+    |> String.trim_leading(".")
+    |> case do
+      "" -> "wav"
+      ext -> ext
+    end
+  end
+
+  defp extract_format(_upload), do: "wav"
 
   defp serialize_intent(nil), do: nil
 

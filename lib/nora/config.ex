@@ -53,4 +53,18 @@ defmodule Nora.Config do
   @doc "The configured location for weather lookups."
   @spec location() :: %{lat: float(), lon: float()}
   def location, do: Application.get_env(:nora, :location, %{lat: 0.0, lon: 0.0})
+
+  @doc "The configured transcription provider module."
+  @spec transcription_provider() :: module()
+  def transcription_provider, do: Application.get_env(:nora, :transcription_provider)
+
+  @doc "The configured fallback transcription provider module (nil if not set)."
+  @spec transcription_fallback_provider() :: module() | nil
+  def transcription_fallback_provider do
+    Application.get_env(:nora, :transcription_fallback_provider)
+  end
+
+  @doc "The configured Whisper model size for local transcription."
+  @spec whisper_model() :: String.t()
+  def whisper_model, do: Application.get_env(:nora, :whisper_model, "base")
 end

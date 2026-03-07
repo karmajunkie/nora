@@ -80,6 +80,10 @@ config :nora, :weather_api_provider, Nora.Services.OpenWeatherMap
 config :nora, :location, %{lat: 0.0, lon: 0.0}
 config :nora, :openweathermap_api_key, ""
 
+# Transcription configuration
+config :nora, :transcription_provider, Nora.Channels.Transcription.OpenAI
+config :nora, :whisper_model, "base"
+
 # OAuth encryption key for encrypting tokens at rest
 # In production, set via environment variable
 config :nora, :oauth_encryption_key, :crypto.strong_rand_bytes(32)

@@ -32,6 +32,7 @@ defmodule NoraWeb.Router do
     pipe_through [:api, :api_auth]
 
     post "/messages", MessageController, :create
+    post "/messages/audio", MessageController, :create_audio
   end
 
   scope "/webhooks", NoraWeb.Webhooks do
