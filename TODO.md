@@ -643,20 +643,20 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Tracks health appointments, medications, and preventive care for all family members. Data is private by default with strategic surfacing on the shared calendar.
 
 **Requirements:**
-- [ ] Implement `Nora.Health.Agent` as a GenServer
-- [ ] Create `health_records` table: `user_id` or `family_member_id`, `record_type` (appointment/medication/preventive), `description`, `provider`, `last_date`, `next_date`, `frequency_days`, `reminder_config` (jsonb), `privacy_tier` (default: private)
-- [ ] Preventive care nudges: "It's been 11 months since your last dentist visit"
-- [ ] Medication reminders via SMS at configured times
-- [ ] Prescription refill tracking: cycle-based reminders
-- [ ] Appointment tracking: integrates with CalendarAgent, shows as "appointment" on shared calendar
-- [ ] Feed into LifeAdmin queue for upcoming appointments and refills
+- [x] Implement `Nora.Health.Agent` as a GenServer
+- [x] Create `health_records` table: `user_id` or `family_member_id`, `record_type` (appointment/medication/preventive), `description`, `provider`, `last_date`, `next_date`, `frequency_days`, `reminder_config` (jsonb), `privacy_tier` (default: private)
+- [x] Preventive care nudges: "It's been 11 months since your last dentist visit"
+- [x] Medication reminders via SMS at configured times
+- [x] Prescription refill tracking: cycle-based reminders
+- [x] Appointment tracking: integrates with CalendarAgent, shows as "appointment" on shared calendar
+- [x] Feed into LifeAdmin queue for upcoming appointments and refills
 
 **Testing:**
-- [ ] Preventive care nudges fire at the correct interval
-- [ ] Medication reminders send SMS at the configured time
-- [ ] Refill reminders fire based on cycle length
-- [ ] Health appointments appear on shared calendar as "appointment" (no details)
-- [ ] Health data is private to the owning user on the dashboard
+- [x] Preventive care nudges fire at the correct interval
+- [x] Medication reminders send SMS at the configured time
+- [x] Refill reminders fire based on cycle length
+- [x] Health appointments appear on shared calendar as "appointment" (no details)
+- [x] Health data is private to the owning user on the dashboard
 
 ---
 
