@@ -544,20 +544,20 @@ Nora becomes proactive and household-aware.
 **Context:** Build the Meal Planner's data layer and LLM-powered meal plan generation. Dietary constraints are collected per family member.
 
 **Requirements:**
-- [ ] Implement `Nora.Meals.Agent` as a GenServer
-- [ ] Create `meals` table: `date`, `meal_type` (breakfast/lunch/dinner), `recipe_name`, `description`, `servings`, `notes`, `rating` (nullable), `created_by`
-- [ ] Create `dietary_constraints` table: `family_member_id` or `user_id`, `constraint_type` (allergy/preference/restriction), `description`
-- [ ] Write schemas with changesets for both tables
-- [ ] Weekly meal plan generation via LLM, respecting all dietary constraints
-- [ ] Weather-aware suggestions: query WeatherService for meal context (hearty meals on cold days)
-- [ ] Meal plan and dietary constraints are shared data
+- [x] Implement `Nora.Meals.Agent` as a GenServer
+- [x] Create `meals` table: `date`, `meal_type` (breakfast/lunch/dinner), `recipe_name`, `description`, `servings`, `notes`, `rating` (nullable), `created_by`
+- [x] Create `dietary_constraints` table: `family_member_id` or `user_id`, `constraint_type` (allergy/preference/restriction), `description`
+- [x] Write schemas with changesets for both tables
+- [x] Weekly meal plan generation via LLM, respecting all dietary constraints
+- [x] Weather-aware suggestions: query WeatherService for meal context (hearty meals on cold days)
+- [x] Meal plan and dietary constraints are shared data
 
 **Testing:**
-- [ ] Meal plan generation respects dietary constraints (mock LLM)
-- [ ] Meals can be created, queried by date range, and updated
-- [ ] Dietary constraints can be added per family member and per user
-- [ ] Meal plan is accessible to both users (shared data)
-- [ ] Meal schema validates required fields
+- [x] Meal plan generation respects dietary constraints (mock LLM)
+- [x] Meals can be created, queried by date range, and updated
+- [x] Dietary constraints can be added per family member and per user
+- [x] Meal plan is accessible to both users (shared data)
+- [x] Meal schema validates required fields
 
 ---
 
