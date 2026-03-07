@@ -136,9 +136,18 @@ defmodule Nora.Email.Triage do
   defp handle_tier_action(user, %Message{tier: :"1"} = message) do
     body = format_sms_alert(message)
     SMS.send_message(user.phone_number, body, [])
+    broadcast_triaged(user, message)
+  end
+
+  defp handle_tier_action(user, %Message{tier: :"2"} = message) do
+    broadcast_triaged(user, message)
   end
 
   defp handle_tier_action(_user, _message), do: :ok
+
+  defp broadcast_triaged(user, message) do
+    Phoenix.PubSub.broadcast(Nora.PubSub, "email:triaged", {:email_triaged, user, message})
+  end
 
   defp format_sms_alert(message) do
     name = Config.assistant_name()

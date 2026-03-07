@@ -520,22 +520,22 @@ Nora becomes proactive and household-aware.
 **Context:** Tracks family member schedules, kids' activities, and logistics. Cross-references with Calendar Agent for conflict detection. Parses school emails for important information.
 
 **Requirements:**
-- [ ] Implement `Nora.Family.Agent` as a GenServer
-- [ ] Create `family_members` table: `name`, `relationship`, `school`, `grade`, `dietary_constraints` (jsonb), `notes`
-- [ ] Create `family_activities` table: `member_id`, `name`, `day_of_week`, `start_time`, `end_time`, `location`, `recurrence`, `notes`
-- [ ] Cross-schedule conflict detection: alert when two family members have overlapping commitments requiring the same parent
-- [ ] School email parsing: subscribe to Email Agent events, use LLM to extract school-related information (permission slips, schedule changes, early dismissals)
-- [ ] Permission slip tracking: create tasks with due dates when detected
-- [ ] Snow day / closure monitoring: flag school closure emails as Tier 1
-- [ ] Setup wizard: collect family member info during initial configuration
+- [x] Implement `Nora.Family.Agent` as a GenServer
+- [x] Create `family_members` table: `name`, `relationship`, `school`, `grade`, `dietary_constraints` (jsonb), `notes`
+- [x] Create `family_activities` table: `member_id`, `name`, `day_of_week`, `start_time`, `end_time`, `location`, `recurrence`, `notes`
+- [x] Cross-schedule conflict detection: alert when two family members have overlapping commitments requiring the same parent
+- [x] School email parsing: subscribe to Email Agent events, use LLM to extract school-related information (permission slips, schedule changes, early dismissals)
+- [x] Permission slip tracking: create tasks with due dates when detected
+- [x] Snow day / closure monitoring: flag school closure emails as Tier 1
+- [x] Setup wizard: collect family member info during initial configuration
 
 **Testing:**
-- [ ] Family members can be added and queried
-- [ ] Activities can be created with recurrence
-- [ ] Conflict detection identifies overlapping commitments
-- [ ] School email parsing correctly extracts permission slip deadlines
-- [ ] School closure emails trigger immediate SMS
-- [ ] Family member data is shared (accessible to both users)
+- [x] Family members can be added and queried
+- [x] Activities can be created with recurrence
+- [x] Conflict detection identifies overlapping commitments
+- [x] School email parsing correctly extracts permission slip deadlines
+- [x] School closure emails trigger immediate SMS
+- [x] Family member data is shared (accessible to both users)
 
 ---
 

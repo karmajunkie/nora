@@ -10,6 +10,7 @@ defmodule Nora.Orchestrator.Router do
 
   alias Nora.Calendar.Agent, as: CalendarAgent
   alias Nora.Config
+  alias Nora.Family.Agent, as: FamilyAgent
   alias Nora.Orchestrator.{Intent, Response}
   alias Nora.Tasks.Agent, as: TaskAgent
 
@@ -17,6 +18,7 @@ defmodule Nora.Orchestrator.Router do
 
   @agent_registry %{
     calendar: Nora.Calendar.Agent,
+    family: Nora.Family.Agent,
     tasks: Nora.Tasks.Agent
   }
 
@@ -76,6 +78,15 @@ defmodule Nora.Orchestrator.Router do
 
       _other ->
         route_calendar_query(intent, user_id)
+    end
+  end
+
+  defp dispatch(%Intent{domain: :family} = intent, user_id) do
+    case intent.action do
+      :create -> route_family_add(intent, user_id)
+      :list -> route_family_list(intent, user_id)
+      :query -> route_family_list(intent, user_id)
+      _other -> route_family_list(intent, user_id)
     end
   end
 
@@ -278,6 +289,47 @@ defmodule Nora.Orchestrator.Router do
     end
   end
 
+  # ── Family Routes ───────────────────────────────────────────
+
+  defp route_family_add(intent, user_id) do
+    attrs = intent.entities
+    name = attrs["name"] || "family member"
+
+    case FamilyAgent.add_member(user_id, %{
+           name: attrs["name"],
+           relationship: attrs["relationship"] || "other"
+         }) do
+      {:ok, _member} ->
+        assistant = Config.assistant_name()
+
+        %Response{
+          text: "#{assistant}: I've added #{name} to your family.",
+          intent: intent
+        }
+
+      {:error, _reason} ->
+        agent_error_response(:family, intent)
+    end
+  end
+
+  defp route_family_list(intent, user_id) do
+    case FamilyAgent.list_members(user_id) do
+      {:ok, []} ->
+        %Response{
+          text: "You haven't added any family members yet.",
+          intent: intent
+        }
+
+      {:ok, members} ->
+        summary = format_family_members(members)
+
+        %Response{
+          text: summary,
+          intent: intent
+        }
+    end
+  end
+
   # ── Formatting Helpers ──────────────────────────────────────
 
   defp format_events(events) do
@@ -287,6 +339,18 @@ defmodule Nora.Orchestrator.Router do
       Enum.map_join(events, "\n", fn event ->
         time = Calendar.strftime(event.start_time, "%b %d at %I:%M %p")
         "- #{event.title} (#{time})"
+      end)
+
+    header <> items
+  end
+
+  defp format_family_members(members) do
+    header = "Here are your family members:\n"
+
+    items =
+      Enum.map_join(members, "\n", fn member ->
+        school_info = if member.school, do: " (#{member.school})", else: ""
+        "- #{member.name} (#{member.relationship})#{school_info}"
       end)
 
     header <> items
