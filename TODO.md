@@ -499,19 +499,19 @@ Nora becomes proactive and household-aware.
 **Context:** Extract actionable items from emails and propose them as tasks. Track email threads awaiting a reply and nudge after the configured threshold.
 
 **Requirements:**
-- [ ] Action item extraction: use the standard LLM to identify actionable items from Tier 1/2 emails
-- [ ] Propose extracted action items as tasks via `Nora.Tasks.Agent` (goes through approval)
-- [ ] Bills detected in emails are classified as shared data and surfaced to both users
-- [ ] Reply tracking: detect threads where the user's last message is outbound with no response
-- [ ] Nudge after configurable threshold (default: 3 days) — "Still no reply from X about Y — want me to add a follow-up task?"
-- [ ] Cost optimization: only run full LLM extraction on Tier 1 and Tier 2 emails
+- [x] Action item extraction: use the standard LLM to identify actionable items from Tier 1/2 emails
+- [x] Propose extracted action items as tasks via `Nora.Tasks.Agent` (goes through approval)
+- [x] Bills detected in emails are classified as shared data and surfaced to both users
+- [x] Reply tracking: detect threads where the user's last message is outbound with no response
+- [x] Nudge after configurable threshold (default: 3 days) — "Still no reply from X about Y — want me to add a follow-up task?"
+- [x] Cost optimization: only run full LLM extraction on Tier 1 and Tier 2 emails
 
 **Testing:**
-- [ ] Action items are extracted from emails and proposed as tasks (mock LLM)
-- [ ] Bills detected in emails are classified as shared data
-- [ ] Reply tracking correctly identifies awaiting-reply threads
-- [ ] Nudge fires after 3 days of no reply (mock time)
-- [ ] Tier 3 emails do not trigger action item extraction
+- [x] Action items are extracted from emails and proposed as tasks (mock LLM)
+- [x] Bills detected in emails are classified as shared data
+- [x] Reply tracking correctly identifies awaiting-reply threads
+- [x] Nudge fires after 3 days of no reply (mock time)
+- [x] Tier 3 emails do not trigger action item extraction
 
 ---
 

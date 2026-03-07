@@ -70,9 +70,9 @@ defmodule Nora.Email.AgentTest do
          }}
       end)
 
-      # Triage runs on each new email — mock the LLM classification
+      # Triage runs on each new email — mock the LLM classification (2 triage + 2 action extraction)
       Nora.LLM.MockProvider
-      |> expect(:chat, 2, fn _prompt, _opts -> {:ok, "2"} end)
+      |> expect(:chat, 4, fn _prompt, _opts -> {:ok, "2"} end)
 
       assert {:ok, 2} = EmailAgent.fetch_emails(user.id)
 

@@ -10,6 +10,8 @@ defmodule Nora.Email.Agent do
   use GenServer
 
   alias Nora.Email
+  alias Nora.Email.ActionItems
+  alias Nora.Email.ReplyTracker
   alias Nora.Email.SenderCache
   alias Nora.Email.Triage
   alias Nora.Email.VIP
@@ -171,7 +173,8 @@ defmodule Nora.Email.Agent do
   defp fetch_and_store(user, access_token, gmail_id) do
     with {:ok, detail} <- gmail_api().get_message(access_token, gmail_id),
          {:ok, msg} <- Email.upsert_from_gmail(user.id, detail),
-         {:ok, _triaged} <- Triage.classify(user, msg) do
+         {:ok, triaged} <- Triage.classify(user, msg) do
+      run_post_triage(user, triaged)
       1
     else
       {:error, reason} ->
@@ -181,6 +184,17 @@ defmodule Nora.Email.Agent do
 
         0
     end
+  end
+
+  defp run_post_triage(user, message) do
+    # Extract action items from Tier 1/2 emails (Tier 3/ignored are skipped inside)
+    case ActionItems.extract(user, message) do
+      {:ok, items} when items != [] -> ActionItems.propose_tasks(user, items)
+      _ -> :ok
+    end
+
+    # Track reply status
+    ReplyTracker.track(message)
   end
 
   defp get_google_token(user_id) do
