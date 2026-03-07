@@ -21,6 +21,7 @@ defmodule NoraWeb.DashboardLive do
   alias Nora.Family
   alias Nora.Finance
   alias Nora.Health
+  alias Nora.Home
   alias Nora.LifeAdmin
   alias Nora.Meals
   alias Nora.Orchestrator.Orchestrator
@@ -45,6 +46,7 @@ defmodule NoraWeb.DashboardLive do
       Phoenix.PubSub.subscribe(Nora.PubSub, "calendar:#{user.id}")
       Phoenix.PubSub.subscribe(Nora.PubSub, "tasks:#{user.id}")
       Phoenix.PubSub.subscribe(Nora.PubSub, "household:shared")
+      Phoenix.PubSub.subscribe(Nora.PubSub, "home_display")
     end
 
     conversations = Conversations.list_conversations_for_user(user.id)
@@ -58,6 +60,7 @@ defmodule NoraWeb.DashboardLive do
       |> assign(:history_filter, %{agent: "", status: ""})
       |> assign(:editing_meal_id, nil)
       |> assign(:editing_pref_id, nil)
+      |> assign(:message_form, to_form(Home.change_message(%Home.Message{}, %{}), as: :message))
       |> stream(:conversations, conversations)
       |> load_tab_data("today", user)
 
@@ -250,6 +253,31 @@ defmodule NoraWeb.DashboardLive do
     end
   end
 
+  def handle_event("post_home_message", %{"message" => message_params}, socket) do
+    user = socket.assigns.current_scope.user
+
+    attrs =
+      message_params
+      |> Map.put("user_id", user.id)
+      |> Map.put("posted_at", DateTime.utc_now())
+
+    case Home.create_message(attrs) do
+      {:ok, _message} ->
+        socket =
+          socket
+          |> assign(
+            :message_form,
+            to_form(Home.change_message(%Home.Message{}, %{}), as: :message)
+          )
+          |> assign(:home_messages, Home.list_active_messages())
+
+        {:noreply, socket}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, :message_form, to_form(changeset, as: :message))}
+    end
+  end
+
   def handle_event("delete_pref", %{"id" => id}, socket) do
     user = socket.assigns.current_scope.user
     pref = Preferences.get_preference(String.to_integer(id))
@@ -312,6 +340,10 @@ defmodule NoraWeb.DashboardLive do
     {:noreply, load_tab_data(socket, "life_admin", user)}
   end
 
+  def handle_info({:message_posted, _message}, socket) do
+    {:noreply, assign(socket, :home_messages, Home.list_active_messages())}
+  end
+
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ── Private ──────────────────────────────────────────────────
@@ -336,6 +368,7 @@ defmodule NoraWeb.DashboardLive do
     |> assign(:today_tasks, tasks)
     |> assign(:family_activities, family_activities)
     |> assign(:tomorrow_events, tomorrow_events)
+    |> assign(:home_messages, Home.list_active_messages())
   end
 
   defp load_tab_data(socket, "approvals", user) do
@@ -680,6 +713,47 @@ defmodule NoraWeb.DashboardLive do
               </div>
               <p :if={activity.location} class="text-sm text-base-content/60 mt-1">
                 <.icon name="hero-map-pin" class="size-3 inline" /> {activity.location}
+              </p>
+            </div>
+          </div>
+        <% end %>
+      </section>
+
+      <%!-- Home Message Board --%>
+      <section id="home-message-board">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-chat-bubble-left-right" class="size-5" /> Home Message Board
+        </h2>
+        <.form
+          for={@message_form}
+          id="home-message-form"
+          phx-submit="post_home_message"
+          class="flex gap-2 mb-3"
+        >
+          <.input
+            field={@message_form[:content]}
+            type="text"
+            placeholder="Post a note to the home display..."
+            class="input input-bordered flex-1"
+          />
+          <button type="submit" class="btn btn-primary btn-sm">Post</button>
+        </.form>
+        <%= if @home_messages == [] do %>
+          <p class="text-base-content/50 text-sm">No messages on the board.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={msg <- @home_messages}
+              id={"home-msg-#{msg.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <p>{msg.content}</p>
+              <p class="text-xs text-base-content/50 mt-1">
+                <%= if msg.user do %>
+                  {msg.user.email |> String.split("@") |> hd()}
+                <% else %>
+                  {Nora.Config.assistant_name()}
+                <% end %>
               </p>
             </div>
           </div>

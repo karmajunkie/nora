@@ -26,6 +26,7 @@ defmodule NoraWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    live "/dashboard/home", HomeDashboardLive
   end
 
   scope "/api", NoraWeb.API do

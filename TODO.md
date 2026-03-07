@@ -913,36 +913,36 @@ Nora gets smarter and gets a physical presence in the home.
 **Context:** A dedicated always-on display on a Raspberry Pi connected to a kitchen TV. Shows only shared, family-level information. Chromium kiosk mode, auto-refreshing via LiveView.
 
 **Requirements:**
-- [ ] Create `NoraWeb.HomeDashboardLive` — a separate LiveView optimized for TV display
-- [ ] No authentication required (local network only, shared data only)
-- [ ] **Today's schedule:** Per-family-member columns showing the day's events
-- [ ] **Weather widget:** Current conditions + today's forecast, prominent display
-- [ ] **Tonight's dinner:** From the meal plan, large and visible
-- [ ] **Active task assignments:** "Keith: pick up Jake 3:15 / Mom: grocery run after work"
-- [ ] **Event countdowns:** "Emma's recital in 3 days"
-- [ ] **Family message board:** Either user or the assistant can post notes
-- [ ] Create `messages` table: `user_id`, `content`, `posted_at`, `expires_at`
-- [ ] Real-time updates via PubSub (`home_display` topic) — any agent change reflects instantly
-- [ ] Night mode: dim display / clock-only after configurable time, wake with morning briefing
-- [ ] Design for glanceability: large text, color coding, high contrast, no interaction needed
-- [ ] Only show shared data — never private information
-- [ ] Document Raspberry Pi setup: Chromium kiosk config, autostart, URL pointing to `nora.local/dashboard/home`
+- [x] Create `NoraWeb.HomeDashboardLive` — a separate LiveView optimized for TV display
+- [x] No authentication required (local network only, shared data only)
+- [x] **Today's schedule:** Per-family-member columns showing the day's events
+- [x] **Weather widget:** Current conditions + today's forecast, prominent display
+- [x] **Tonight's dinner:** From the meal plan, large and visible
+- [x] **Active task assignments:** "Keith: pick up Jake 3:15 / Mom: grocery run after work"
+- [x] **Event countdowns:** "Emma's recital in 3 days"
+- [x] **Family message board:** Either user or the assistant can post notes
+- [x] Create `messages` table: `user_id`, `content`, `posted_at`, `expires_at`
+- [x] Real-time updates via PubSub (`home_display` topic) — any agent change reflects instantly
+- [x] Night mode: dim display / clock-only after configurable time, wake with morning briefing
+- [x] Design for glanceability: large text, color coding, high contrast, no interaction needed
+- [x] Only show shared data — never private information
+- [x] Document Raspberry Pi setup: Chromium kiosk config, autostart, URL pointing to `nora.local/dashboard/home`
 
 **Testing:**
-- [ ] Home display loads without authentication
-- [ ] All six sections display correct data
-- [ ] PubSub updates reflect in real-time
-- [ ] No private data is ever displayed
-- [ ] Night mode activates at configured time
-- [ ] Message board: messages can be posted from the main dashboard and appear on the home display
-- [ ] Layout is readable from across a room (large fonts, high contrast)
+- [x] Home display loads without authentication
+- [x] All six sections display correct data
+- [x] PubSub updates reflect in real-time
+- [x] No private data is ever displayed
+- [x] Night mode activates at configured time
+- [x] Message board: messages can be posted from the main dashboard and appear on the home display
+- [x] Layout is readable from across a room (large fonts, high contrast)
 
 **Playwright:**
-- [ ] Home display loads at `/dashboard/home` without authentication
-- [ ] All six sections (schedule, weather, dinner, tasks, countdowns, message board) render
-- [ ] No private data appears on the home display
-- [ ] A message posted from the main dashboard appears on the home display
-- [ ] Night mode activates (verify CSS class or visibility change)
+- [x] Home display loads at `/dashboard/home` without authentication
+- [x] All six sections (schedule, weather, dinner, tasks, countdowns, message board) render
+- [x] No private data appears on the home display
+- [x] A message posted from the main dashboard appears on the home display
+- [x] Night mode activates (verify CSS class or visibility change)
 
 ---
 
