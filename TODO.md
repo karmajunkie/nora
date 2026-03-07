@@ -688,24 +688,24 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Manages birthdays, RSVPs, gift tracking, and event planning for the family's social life.
 
 **Requirements:**
-- [ ] Implement `Nora.Social.Agent` as a GenServer
-- [ ] Create `contacts` table: `name`, `relationship`, `birthday`, `anniversary`, `dietary_preferences`, `notes`
-- [ ] Create `gifts` table: `contact_id`, `occasion`, `date`, `description`, `well_received` (boolean), `notes`
-- [ ] Create `rsvps` table: `event_name`, `source_email_id`, `host`, `date`, `deadline`, `status` (pending/accepted/declined), `user_id`
-- [ ] Birthday reminders: configurable advance notice (e.g., 1 week before)
-- [ ] Birthday -> suggest adding "buy gift" task, referencing gift history
-- [ ] RSVP tracking: EmailAgent detects invitations, SocialAgent tracks deadlines
-- [ ] Gift memory: "Last year you got Sarah the cookbook, she loved it"
-- [ ] Event planning: when hosting, suggest menus based on guest dietary preferences
-- [ ] Feed birthdays and RSVP deadlines into LifeAdmin queue
+- [x] Implement `Nora.Social.Agent` as a GenServer
+- [x] Create `contacts` table: `name`, `relationship`, `birthday`, `anniversary`, `dietary_preferences`, `notes`
+- [x] Create `gifts` table: `contact_id`, `occasion`, `date`, `description`, `well_received` (boolean), `notes`
+- [x] Create `rsvps` table: `event_name`, `source_email_id`, `host`, `date`, `deadline`, `status` (pending/accepted/declined), `user_id`
+- [x] Birthday reminders: configurable advance notice (e.g., 1 week before)
+- [x] Birthday -> suggest adding "buy gift" task, referencing gift history
+- [x] RSVP tracking: EmailAgent detects invitations, SocialAgent tracks deadlines
+- [x] Gift memory: "Last year you got Sarah the cookbook, she loved it"
+- [x] Event planning: when hosting, suggest menus based on guest dietary preferences
+- [x] Feed birthdays and RSVP deadlines into LifeAdmin queue
 
 **Testing:**
-- [ ] Birthday reminders fire at the configured advance notice
-- [ ] Gift history is tracked and queryable
-- [ ] RSVP deadlines are detected from emails and tracked
-- [ ] Overdue RSVPs trigger escalated reminders
-- [ ] Event planning considers guest dietary preferences
-- [ ] Contact data is shared
+- [x] Birthday reminders fire at the configured advance notice
+- [x] Gift history is tracked and queryable
+- [x] RSVP deadlines are detected from emails and tracked
+- [x] Overdue RSVPs trigger escalated reminders
+- [x] Event planning considers guest dietary preferences
+- [x] Contact data is shared
 
 ---
 
