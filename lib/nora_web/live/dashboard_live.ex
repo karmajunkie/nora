@@ -19,13 +19,15 @@ defmodule NoraWeb.DashboardLive do
   alias Nora.Config
   alias Nora.Conversations
   alias Nora.Family
+  alias Nora.LifeAdmin
+  alias Nora.Meals
   alias Nora.Orchestrator.Orchestrator
   alias Nora.Repo
   alias Nora.Tasks
 
   on_mount {NoraWeb.UserAuth, :ensure_authenticated}
 
-  @valid_tabs ~w(today chat approvals history)
+  @valid_tabs ~w(today chat meals family life_admin approvals history)
 
   # ── Lifecycle ────────────────────────────────────────────────
 
@@ -37,6 +39,7 @@ defmodule NoraWeb.DashboardLive do
       Phoenix.PubSub.subscribe(Nora.PubSub, "approvals:#{user.id}")
       Phoenix.PubSub.subscribe(Nora.PubSub, "calendar:#{user.id}")
       Phoenix.PubSub.subscribe(Nora.PubSub, "tasks:#{user.id}")
+      Phoenix.PubSub.subscribe(Nora.PubSub, "household:shared")
     end
 
     conversations = Conversations.list_conversations_for_user(user.id)
@@ -48,6 +51,7 @@ defmodule NoraWeb.DashboardLive do
       |> assign(:sending, false)
       |> assign(:active_tab, "today")
       |> assign(:history_filter, %{agent: "", status: ""})
+      |> assign(:editing_meal_id, nil)
       |> stream(:conversations, conversations)
       |> load_tab_data("today", user)
 
@@ -115,6 +119,71 @@ defmodule NoraWeb.DashboardLive do
     handle_approval_action(socket, String.to_integer(id), :delegated)
   end
 
+  def handle_event("toggle_grocery", %{"id" => id}, socket) do
+    item = Meals.get_grocery_item(String.to_integer(id))
+
+    if item do
+      {:ok, _updated} = Meals.update_grocery_item(item, %{checked: !item.checked})
+      grocery_items = Meals.list_grocery_items()
+      {:noreply, assign(socket, :grocery_items, grocery_items)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("edit_meal", %{"id" => id}, socket) do
+    meal_id = String.to_integer(id)
+    meal = Meals.get_meal(meal_id)
+
+    if meal do
+      form = meal |> Meals.Meal.changeset(%{}) |> to_form(as: :meal)
+
+      socket =
+        socket
+        |> assign(:editing_meal_id, meal_id)
+        |> assign(:meal_form, form)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("cancel_edit_meal", _params, socket) do
+    {:noreply, assign(socket, :editing_meal_id, nil)}
+  end
+
+  def handle_event("save_meal", %{"meal" => meal_params}, socket) do
+    meal_id = socket.assigns.editing_meal_id
+    meal = Meals.get_meal(meal_id)
+
+    if meal do
+      {:ok, _updated} = Meals.update_meal(meal, meal_params)
+      user = socket.assigns.current_scope.user
+
+      socket =
+        socket
+        |> assign(:editing_meal_id, nil)
+        |> load_tab_data("meals", user)
+
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("complete_item", %{"id" => id}, socket) do
+    item = LifeAdmin.get_item(String.to_integer(id))
+
+    if item do
+      {:ok, _updated} = LifeAdmin.complete_item(item)
+      user = socket.assigns.current_scope.user
+      {:noreply, load_tab_data(socket, "life_admin", user)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   def handle_event("filter_history", %{"filter" => filter_params}, socket) do
     user = socket.assigns.current_scope.user
     filter = %{agent: filter_params["agent"] || "", status: filter_params["status"] || ""}
@@ -161,6 +230,24 @@ defmodule NoraWeb.DashboardLive do
     {:noreply, load_tab_data(socket, "today", user)}
   end
 
+  def handle_info({event, _data}, socket)
+      when event in [:meal_updated, :meal_created, :grocery_updated] do
+    user = socket.assigns.current_scope.user
+    {:noreply, load_tab_data(socket, "meals", user)}
+  end
+
+  def handle_info({event, _data}, socket)
+      when event in [:member_updated, :member_created, :activity_updated] do
+    user = socket.assigns.current_scope.user
+    {:noreply, load_tab_data(socket, "family", user)}
+  end
+
+  def handle_info({event, _data}, socket)
+      when event in [:item_created, :item_updated, :item_completed] do
+    user = socket.assigns.current_scope.user
+    {:noreply, load_tab_data(socket, "life_admin", user)}
+  end
+
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ── Private ──────────────────────────────────────────────────
@@ -202,6 +289,35 @@ defmodule NoraWeb.DashboardLive do
 
     history = Approval.list_approvals(user.id, opts)
     assign(socket, :history, history)
+  end
+
+  defp load_tab_data(socket, "meals", _user) do
+    today = Date.utc_today()
+    start_of_week = Date.beginning_of_week(today, :monday)
+    weekly_meals = Meals.list_meals_for_week(start_of_week)
+    grocery_items = Meals.list_grocery_items()
+
+    socket
+    |> assign(:weekly_meals, weekly_meals)
+    |> assign(:grocery_items, grocery_items)
+    |> assign(:week_start, start_of_week)
+  end
+
+  defp load_tab_data(socket, "family", _user) do
+    members = Family.list_all_members()
+
+    members_with_activities =
+      Enum.map(members, fn m ->
+        activities = Family.list_activities(m.id)
+        Map.put(m, :activities, activities)
+      end)
+
+    assign(socket, :family_members, members_with_activities)
+  end
+
+  defp load_tab_data(socket, "life_admin", _user) do
+    items = LifeAdmin.list_active_items()
+    assign(socket, :life_admin_items, items)
   end
 
   defp load_tab_data(socket, _tab, _user), do: socket
@@ -658,6 +774,223 @@ defmodule NoraWeb.DashboardLive do
     """
   end
 
+  defp render_tab(%{active_tab: "meals"} = assigns) do
+    ~H"""
+    <div id="meals-view" class="space-y-6">
+      <%!-- Weekly Meal Plan --%>
+      <section id="meal-plan">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-cake" class="size-5" /> Weekly Meal Plan
+        </h2>
+        <%= if @weekly_meals == [] do %>
+          <p class="text-base-content/50 text-sm">No meals planned for this week yet.</p>
+        <% else %>
+          <div class="space-y-2">
+            <div
+              :for={meal <- @weekly_meals}
+              id={"meal-#{meal.id}"}
+              class="card card-border bg-base-100 p-3"
+            >
+              <%= if @editing_meal_id == meal.id do %>
+                <.form
+                  for={@meal_form}
+                  id={"meal-edit-form-#{meal.id}"}
+                  phx-submit="save_meal"
+                  class="space-y-2"
+                >
+                  <.input field={@meal_form[:recipe_name]} type="text" label="Recipe" />
+                  <.input field={@meal_form[:description]} type="text" label="Description" />
+                  <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      phx-click="cancel_edit_meal"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </.form>
+              <% else %>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="badge badge-sm badge-outline mr-2">
+                      {Elixir.Calendar.strftime(meal.date, "%a %b %d")}
+                    </span>
+                    <span class="badge badge-sm badge-ghost mr-2">{meal.meal_type}</span>
+                    <span class="font-medium">{meal.recipe_name}</span>
+                  </div>
+                  <button
+                    id={"edit-meal-#{meal.id}"}
+                    phx-click="edit_meal"
+                    phx-value-id={meal.id}
+                    class="btn btn-ghost btn-xs"
+                  >
+                    <.icon name="hero-pencil-square" class="size-4" />
+                  </button>
+                </div>
+                <p :if={meal.description} class="text-sm text-base-content/60 mt-1">
+                  {meal.description}
+                </p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </section>
+
+      <%!-- Grocery List --%>
+      <section id="grocery-list">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <.icon name="hero-shopping-cart" class="size-5" /> Grocery List
+        </h2>
+        <%= if @grocery_items == [] do %>
+          <p class="text-base-content/50 text-sm">No grocery items yet.</p>
+        <% else %>
+          <div class="space-y-1">
+            <div
+              :for={item <- @grocery_items}
+              id={"grocery-#{item.id}"}
+              class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-200 transition-colors"
+            >
+              <button
+                id={"grocery-check-#{item.id}"}
+                phx-click="toggle_grocery"
+                phx-value-id={item.id}
+                class={[
+                  "btn btn-circle btn-xs",
+                  if(item.checked, do: "btn-success", else: "btn-ghost border-base-300")
+                ]}
+              >
+                <.icon
+                  :if={item.checked}
+                  name="hero-check"
+                  class="size-3"
+                />
+              </button>
+              <span class={[
+                "flex-1",
+                if(item.checked, do: "line-through text-base-content/40")
+              ]}>
+                {item.ingredient}
+              </span>
+              <span :if={item.quantity} class="text-sm text-base-content/50">
+                {item.quantity}{if(item.unit, do: " #{item.unit}", else: "")}
+              </span>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "family"} = assigns) do
+    ~H"""
+    <div id="family-view" class="space-y-6">
+      <h2 class="text-lg font-semibold flex items-center gap-2">
+        <.icon name="hero-user-group" class="size-5" /> Family Board
+      </h2>
+      <%= if @family_members == [] do %>
+        <p class="text-base-content/50 text-sm">No family members added yet.</p>
+      <% else %>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div
+            :for={member <- @family_members}
+            id={"member-#{member.id}"}
+            class="card card-border bg-base-100 p-4"
+          >
+            <div class="flex items-center gap-3 mb-3">
+              <div class="avatar placeholder">
+                <div class="bg-primary/10 text-primary rounded-full w-10 h-10">
+                  <span class="text-lg">
+                    {String.first(member.name)}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-semibold">{member.name}</h3>
+                <span class="text-sm text-base-content/60 capitalize">{member.relationship}</span>
+              </div>
+            </div>
+            <p :if={member.school} class="text-sm text-base-content/60 mb-2">
+              <.icon name="hero-academic-cap" class="size-3 inline" />
+              {member.school}
+              <span :if={member.grade} class="ml-1">({member.grade})</span>
+            </p>
+            <%= if member.activities == [] do %>
+              <p class="text-xs text-base-content/40">No activities scheduled</p>
+            <% else %>
+              <div class="space-y-1 mt-2">
+                <div
+                  :for={activity <- member.activities}
+                  id={"activity-detail-#{activity.id}"}
+                  class="flex items-center justify-between text-sm bg-base-200 rounded-lg px-3 py-1.5"
+                >
+                  <span class="font-medium">{activity.name}</span>
+                  <div class="flex items-center gap-2 text-base-content/60">
+                    <span class="capitalize">{activity.day_of_week}</span>
+                    <span>
+                      {format_time(activity.start_time)} - {format_time(activity.end_time)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp render_tab(%{active_tab: "life_admin"} = assigns) do
+    ~H"""
+    <div id="life-admin-view" class="space-y-4">
+      <h2 class="text-lg font-semibold flex items-center gap-2">
+        <.icon name="hero-clipboard-document-check" class="size-5" /> LifeAdmin Radar
+      </h2>
+      <%= if @life_admin_items == [] do %>
+        <p class="text-base-content/50 text-sm">No upcoming obligations. You're all clear!</p>
+      <% else %>
+        <div class="space-y-2">
+          <div
+            :for={item <- @life_admin_items}
+            id={"item-#{item.id}"}
+            class="card card-border bg-base-100 p-3"
+          >
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="badge badge-sm badge-outline">{item.source_agent}</span>
+                  <span class={[
+                    "badge badge-sm",
+                    urgency_class(item.deadline)
+                  ]}>
+                    {item.status}
+                  </span>
+                </div>
+                <p class="font-medium">{item.description}</p>
+                <p :if={item.deadline} class="text-xs text-base-content/50 mt-1">
+                  <.icon name="hero-clock" class="size-3 inline" />
+                  Due: {format_datetime(item.deadline)}
+                </p>
+              </div>
+              <button
+                id={"complete-item-#{item.id}"}
+                phx-click="complete_item"
+                phx-value-id={item.id}
+                class="btn btn-success btn-sm ml-2"
+              >
+                <.icon name="hero-check" class="size-4" /> Done
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
   defp render_tab(assigns) do
     ~H"""
     <div class="text-center py-12 text-base-content/50">
@@ -666,6 +999,18 @@ defmodule NoraWeb.DashboardLive do
       <p class="text-sm">This section is under construction.</p>
     </div>
     """
+  end
+
+  defp urgency_class(nil), do: "badge-ghost"
+
+  defp urgency_class(%DateTime{} = deadline) do
+    diff = DateTime.diff(deadline, DateTime.utc_now(), :hour)
+
+    cond do
+      diff < 24 -> "badge-error"
+      diff < 72 -> "badge-warning"
+      true -> "badge-ghost"
+    end
   end
 
   defp format_approval_payload(payload) when is_map(payload) do

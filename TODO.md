@@ -795,26 +795,26 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Build the household-oriented dashboard sections. These display shared data visible to both users.
 
 **Requirements:**
-- [ ] **Meal planner:** Weekly plan with grocery list, inline editing
-- [ ] **Family board:** Each family member's schedule and upcoming activities
-- [ ] **LifeAdmin radar:** Upcoming obligations, deadlines, things on the horizon
-- [ ] Grocery list items can be checked off inline
-- [ ] Subscribe to `household:shared` PubSub topic for real-time updates
-- [ ] Mobile-responsive layout
+- [x] **Meal planner:** Weekly plan with grocery list, inline editing
+- [x] **Family board:** Each family member's schedule and upcoming activities
+- [x] **LifeAdmin radar:** Upcoming obligations, deadlines, things on the horizon
+- [x] Grocery list items can be checked off inline
+- [x] Subscribe to `household:shared` PubSub topic for real-time updates
+- [x] Mobile-responsive layout
 
 **Testing:**
-- [ ] Meal planner displays the weekly plan and allows inline editing
-- [ ] Grocery list items can be checked off inline
-- [ ] Family board shows per-member schedules
-- [ ] LifeAdmin radar shows upcoming items sorted by urgency
-- [ ] PubSub updates reflect in real-time
+- [x] Meal planner displays the weekly plan and allows inline editing
+- [x] Grocery list items can be checked off inline
+- [x] Family board shows per-member schedules
+- [x] LifeAdmin radar shows upcoming items sorted by urgency
+- [x] PubSub updates reflect in real-time
 
 **Playwright:**
-- [ ] Meal planner displays weekly plan and supports inline editing
-- [ ] Grocery list items can be checked off
-- [ ] Family board shows per-member schedules
-- [ ] LifeAdmin radar lists obligations sorted by urgency
-- [ ] Both users see the same shared data
+- [x] Meal planner displays weekly plan and supports inline editing
+- [x] Grocery list items can be checked off
+- [x] Family board shows per-member schedules
+- [x] LifeAdmin radar lists obligations sorted by urgency
+- [x] Both users see the same shared data
 
 ---
 
