@@ -587,26 +587,26 @@ Nora becomes proactive and household-aware.
 **Context:** Scheduled Oban job that compiles a personalized morning briefing for each user. Queries all domain agents for relevant information.
 
 **Requirements:**
-- [ ] Implement `Nora.Services.Briefing` as an Oban worker
-- [ ] Schedule per-user based on their configured `briefing_time` and `timezone`
-- [ ] Query `Nora.Calendar.Agent` for today's events
-- [ ] Query `Nora.Tasks.Agent` for high-priority / due-today tasks
-- [ ] Query `Nora.Email.Agent` for Tier 2 email highlights
-- [ ] Query `Nora.Meals.Agent` for tonight's dinner
-- [ ] Query `Nora.Family.Agent` for family logistics
-- [ ] Query `Nora.Services.Weather` for today's forecast (if available, graceful fallback if not)
-- [ ] Check for cross-schedule conflicts and include warnings
-- [ ] Format as a concise SMS with emoji section headers
-- [ ] Send via `Nora.Channels.SMS.send_message/2`
-- [ ] Use LLM to generate natural-language briefing from structured data
+- [x] Implement `Nora.Services.Briefing` as an Oban worker
+- [x] Schedule per-user based on their configured `briefing_time` and `timezone`
+- [x] Query `Nora.Calendar.Agent` for today's events
+- [x] Query `Nora.Tasks.Agent` for high-priority / due-today tasks
+- [x] Query `Nora.Email.Agent` for Tier 2 email highlights
+- [x] Query `Nora.Meals.Agent` for tonight's dinner
+- [x] Query `Nora.Family.Agent` for family logistics
+- [x] Query `Nora.Services.Weather` for today's forecast (if available, graceful fallback if not)
+- [x] Check for cross-schedule conflicts and include warnings
+- [x] Format as a concise SMS with emoji section headers
+- [x] Send via `Nora.Channels.SMS.send_message/2`
+- [x] Use LLM to generate natural-language briefing from structured data
 
 **Testing:**
-- [ ] Briefing job runs at the configured time per user
-- [ ] Briefing includes calendar events, tasks, weather, dinner, and family logistics
-- [ ] Conflict warnings are included when detected
-- [ ] Each user gets their own personalized briefing (different events, tasks)
-- [ ] Shared items (family logistics, dinner) appear in both briefings
-- [ ] SMS is concise and well-formatted (under 1600 chars)
+- [x] Briefing job runs at the configured time per user
+- [x] Briefing includes calendar events, tasks, weather, dinner, and family logistics
+- [x] Conflict warnings are included when detected
+- [x] Each user gets their own personalized briefing (different events, tasks)
+- [x] Shared items (family logistics, dinner) appear in both briefings
+- [x] SMS is concise and well-formatted (under 1600 chars)
 
 ---
 
