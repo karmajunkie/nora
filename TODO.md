@@ -886,25 +886,25 @@ Nora gets smarter and gets a physical presence in the home.
 **Context:** The intelligence layer that makes the assistant smarter over time. Preference learning, pattern recognition, and predictive nudges. Uses event sourcing and periodic LLM-assisted analysis.
 
 **Requirements:**
-- [ ] Implement `Nora.Intelligence.LearningEngine` as a GenServer
-- [ ] **Preference learning:** Track approval/rejection patterns, meal ratings, scheduling choices per user. Store in `preferences` table with confidence scores. Confidence increases with consistent signals, decays over time.
-- [ ] **Pattern recognition:** Oban job (`Nora.Intelligence.PatternWorker`, daily at 3 AM) periodically analyzes recent interactions for recurring behaviors. "You order takeout every other Friday." Store recognized patterns in `preferences` with category `:pattern`.
-- [ ] **Predictive nudges:** Evaluate LifeAdmin items, seasonal context, and historical patterns to generate proactive suggestions. "School break next week — you haven't booked childcare."
-- [ ] **LLM-assisted reflection:** Periodic Oban job batches recent interactions and asks the LLM "What patterns do you see?" Results are stored as candidate preferences for review.
-- [ ] **Seasonal/temporal awareness:** Simple module that knows about seasons, holidays, school calendar, and annual patterns. Triggers contextual awareness in agents.
-- [ ] **Moderate aggressiveness:** Act on medium-confidence preferences, learn from corrections. Low confidence triggers clarification.
-- [ ] **Transparency:** All learned preferences viewable and editable on the dashboard
-- [ ] Agents query the LearningEngine before making suggestions: `LearningEngine.get_preferences(user_id, :meal)`
-- [ ] Reasoning transparency: include brief explanations when suggestions are based on learned preferences
+- [x] Implement `Nora.Intelligence.LearningEngine` as a GenServer
+- [x] **Preference learning:** Track approval/rejection patterns, meal ratings, scheduling choices per user. Store in `preferences` table with confidence scores. Confidence increases with consistent signals, decays over time.
+- [x] **Pattern recognition:** Oban job (`Nora.Intelligence.PatternWorker`, daily at 3 AM) periodically analyzes recent interactions for recurring behaviors. "You order takeout every other Friday." Store recognized patterns in `preferences` with category `:pattern`.
+- [x] **Predictive nudges:** Evaluate LifeAdmin items, seasonal context, and historical patterns to generate proactive suggestions. "School break next week — you haven't booked childcare."
+- [x] **LLM-assisted reflection:** Periodic Oban job batches recent interactions and asks the LLM "What patterns do you see?" Results are stored as candidate preferences for review.
+- [x] **Seasonal/temporal awareness:** Simple module that knows about seasons, holidays, school calendar, and annual patterns. Triggers contextual awareness in agents.
+- [x] **Moderate aggressiveness:** Act on medium-confidence preferences, learn from corrections. Low confidence triggers clarification.
+- [x] **Transparency:** All learned preferences viewable and editable on the dashboard
+- [x] Agents query the LearningEngine before making suggestions: `LearningEngine.get_preferences(user_id, :meal)`
+- [x] Reasoning transparency: include brief explanations when suggestions are based on learned preferences
 
 **Testing:**
-- [ ] Repeatedly approving similar actions increases confidence for that preference
-- [ ] Rejecting a previously learned preference decreases confidence
-- [ ] Pattern recognition identifies recurring behaviors from interaction history
-- [ ] Predictive nudges fire at appropriate times
-- [ ] Preferences are viewable and editable via dashboard
-- [ ] Deleted preferences are respected (not re-learned immediately)
-- [ ] Seasonal awareness triggers at appropriate times (September -> back-to-school)
+- [x] Repeatedly approving similar actions increases confidence for that preference
+- [x] Rejecting a previously learned preference decreases confidence
+- [x] Pattern recognition identifies recurring behaviors from interaction history
+- [x] Predictive nudges fire at appropriate times
+- [x] Preferences are viewable and editable via dashboard
+- [x] Deleted preferences are respected (not re-learned immediately)
+- [x] Seasonal awareness triggers at appropriate times (September -> back-to-school)
 
 ---
 

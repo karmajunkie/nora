@@ -255,7 +255,12 @@ defmodule NoraWeb.DashboardLive do
     pref = Preferences.get_preference(String.to_integer(id))
 
     if pref && pref.user_id == user.id do
-      {:ok, _deleted} = Preferences.delete_preference(pref)
+      if pref.source in ["learned", "pattern"] do
+        {:ok, _} = Preferences.soft_delete_preference(pref)
+      else
+        {:ok, _} = Preferences.delete_preference(pref)
+      end
+
       {:noreply, load_tab_data(socket, "preferences", user)}
     else
       {:noreply, socket}
@@ -516,6 +521,15 @@ defmodule NoraWeb.DashboardLive do
       :modified -> "badge-info"
       :delegated -> "badge-secondary"
       :expired -> "badge-ghost"
+      _ -> "badge-ghost"
+    end
+  end
+
+  defp source_badge_class(source) do
+    case source do
+      "explicit" -> "badge-primary"
+      "learned" -> "badge-info"
+      "pattern" -> "badge-secondary"
       _ -> "badge-ghost"
     end
   end
@@ -1330,6 +1344,10 @@ defmodule NoraWeb.DashboardLive do
       <h2 class="text-lg font-semibold flex items-center gap-2">
         <.icon name="hero-cog-6-tooth" class="size-5" /> Learned Preferences
       </h2>
+      <p class="text-sm text-base-content/60">
+        Preferences are learned from your interactions.
+        You can edit or remove any preference — removed learned preferences won't be re-learned.
+      </p>
       <%= if @preferences == [] do %>
         <p class="text-base-content/50 text-sm">No preferences learned yet.</p>
       <% else %>
@@ -1360,14 +1378,19 @@ defmodule NoraWeb.DashboardLive do
               </.form>
             <% else %>
               <div class="flex items-center justify-between">
-                <div>
-                  <span class="badge badge-sm badge-outline mr-2">{pref.category}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge badge-sm badge-outline">{pref.category}</span>
+                  <span class={[
+                    "badge badge-sm",
+                    source_badge_class(pref.source)
+                  ]}>
+                    {pref.source}
+                  </span>
                   <span class="font-medium">{pref.key}</span>
-                  <span class="text-base-content/60 ml-2">= {pref.value}</span>
+                  <span class="text-base-content/60">= {pref.value}</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <span
-                    :if={pref.confidence < 1.0}
                     class="text-xs text-base-content/40 mr-2"
                     title="Confidence score"
                   >

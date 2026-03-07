@@ -106,7 +106,8 @@ config :nora, Oban,
     briefing: 5,
     life_admin: 5,
     health: 5,
-    routines: 5
+    routines: 5,
+    intelligence: 5
   ]
 
 # Import environment specific config. This must remain at the bottom

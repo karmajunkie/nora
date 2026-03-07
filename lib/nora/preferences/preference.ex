@@ -15,6 +15,8 @@ defmodule Nora.Preferences.Preference do
 
   @type t :: %__MODULE__{}
 
+  @sources ~w(explicit learned pattern)
+
   schema "preferences" do
     belongs_to :user, User
 
@@ -22,12 +24,14 @@ defmodule Nora.Preferences.Preference do
     field :key, :string
     field :value, :string
     field :confidence, :float, default: 1.0
+    field :source, :string, default: "explicit"
+    field :deleted_at, :utc_datetime
 
     timestamps(type: :utc_datetime)
   end
 
   @required_fields ~w(user_id category key value)a
-  @optional_fields ~w(confidence)a
+  @optional_fields ~w(confidence source deleted_at)a
 
   @doc "Changeset for creating or updating a preference."
   @spec changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
@@ -39,6 +43,7 @@ defmodule Nora.Preferences.Preference do
       greater_than_or_equal_to: 0.0,
       less_than_or_equal_to: 1.0
     )
+    |> validate_inclusion(:source, @sources)
     |> foreign_key_constraint(:user_id)
     |> unique_constraint([:user_id, :category, :key],
       name: :preferences_user_id_category_key_index,
