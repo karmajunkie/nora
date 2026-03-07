@@ -45,4 +45,12 @@ defmodule Nora.Config do
   @doc "Email polling interval in minutes."
   @spec email_poll_interval() :: integer()
   def email_poll_interval, do: Application.get_env(:nora, :email_poll_interval, 5)
+
+  @doc "The configured weather API provider module."
+  @spec weather_api_provider() :: module()
+  def weather_api_provider, do: Application.get_env(:nora, :weather_api_provider)
+
+  @doc "The configured location for weather lookups."
+  @spec location() :: %{lat: float(), lon: float()}
+  def location, do: Application.get_env(:nora, :location, %{lat: 0.0, lon: 0.0})
 end

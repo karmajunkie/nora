@@ -741,22 +741,22 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** A lightweight GenServer that polls a weather API and caches the forecast. Other agents query it for context (briefings, meal planning, scheduling).
 
 **Requirements:**
-- [ ] Implement `Nora.Services.Weather` as a GenServer
-- [ ] Poll weather API (OpenWeatherMap or NWS) on startup and via Oban recurring job (every 6 hours)
-- [ ] Cache current conditions and 7-day forecast in GenServer state
-- [ ] `get_today/0` — returns today's forecast (high, low, conditions, precipitation chance)
-- [ ] `get_forecast/1` — returns forecast for a specific date
-- [ ] `get_alerts/0` — returns active weather alerts (severe weather, freeze warnings)
-- [ ] Configure location via `config :nora, :location, %{lat: ..., lon: ...}`
-- [ ] Expose weather data to: BriefingAgent, MealPlannerAgent, CalendarAgent, FamilyCoordinatorAgent
+- [x] Implement `Nora.Services.Weather` as a GenServer
+- [x] Poll weather API (OpenWeatherMap or NWS) on startup and via Oban recurring job (every 6 hours)
+- [x] Cache current conditions and 7-day forecast in GenServer state
+- [x] `get_today/0` — returns today's forecast (high, low, conditions, precipitation chance)
+- [x] `get_forecast/1` — returns forecast for a specific date
+- [x] `get_alerts/0` — returns active weather alerts (severe weather, freeze warnings)
+- [x] Configure location via `config :nora, :location, %{lat: ..., lon: ...}`
+- [x] Expose weather data to: BriefingAgent, MealPlannerAgent, CalendarAgent, FamilyCoordinatorAgent
 
 **Testing:**
-- [ ] Weather data is fetched and cached on startup
-- [ ] `get_today/0` returns current forecast
-- [ ] `get_forecast/1` returns forecast for a future date
-- [ ] Cache is refreshed by the Oban job
-- [ ] API errors don't crash the GenServer (use stale cache)
-- [ ] Weather context is included in morning briefings
+- [x] Weather data is fetched and cached on startup
+- [x] `get_today/0` returns current forecast
+- [x] `get_forecast/1` returns forecast for a future date
+- [x] Cache is refreshed by the Oban job
+- [x] API errors don't crash the GenServer (use stale cache)
+- [x] Weather context is included in morning briefings
 
 ---
 

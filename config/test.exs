@@ -46,6 +46,9 @@ config :nora, :google_calendar_api, Nora.Calendar.MockGoogleCalendarAPI
 config :nora, :todoist_api, Nora.Tasks.MockTodoistAPI
 config :nora, :asana_api, Nora.Tasks.MockAsanaAPI
 config :nora, :gmail_api, Nora.Email.MockGmailAPI
+config :nora, :weather_api_provider, Nora.Services.MockWeatherAPI
+config :nora, :location, %{lat: 40.7128, lon: -74.006}
+config :nora, :weather_init_opts, skip_initial_fetch: true
 
 # Disable Oban job processing in tests — we invoke workers manually
 config :nora, Oban, testing: :manual

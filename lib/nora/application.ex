@@ -27,6 +27,7 @@ defmodule Nora.Application do
       Nora.Finance.Agent,
       Nora.Social.Agent,
       Nora.Routines.Agent,
+      {Nora.Services.Weather, Application.get_env(:nora, :weather_init_opts, [])},
       Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint

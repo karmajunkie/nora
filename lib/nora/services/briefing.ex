@@ -28,6 +28,7 @@ defmodule Nora.Services.Briefing do
   alias Nora.Finance
   alias Nora.LLM
   alias Nora.Meals
+  alias Nora.Services.Weather
   alias Nora.Tasks
 
   require Logger
@@ -112,7 +113,12 @@ defmodule Nora.Services.Briefing do
   end
 
   defp fetch_weather do
-    "No weather data available"
+    case Weather.get_today() do
+      {:ok, data} -> data
+      {:error, _} -> nil
+    end
+  catch
+    :exit, _ -> nil
   end
 
   # ── Prompt Building ─────────────────────────────────────────
@@ -227,8 +233,13 @@ defmodule Nora.Services.Briefing do
     "BILLS DUE:\n#{lines}"
   end
 
-  defp build_weather_section("No weather data available"), do: ""
-  defp build_weather_section(weather), do: "WEATHER: #{weather}"
+  defp build_weather_section(nil), do: ""
+
+  defp build_weather_section(weather) when is_map(weather) do
+    "WEATHER: #{weather.conditions}, High #{weather.high}°F / Low #{weather.low}°F, #{weather.precipitation_chance}% chance of rain"
+  end
+
+  defp build_weather_section(weather) when is_binary(weather), do: "WEATHER: #{weather}"
 
   # ── SMS Sending ─────────────────────────────────────────────
 

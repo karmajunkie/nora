@@ -5,3 +5,4 @@ Mox.defmock(Nora.Calendar.MockGoogleCalendarAPI, for: Nora.Calendar.GoogleCalend
 Mox.defmock(Nora.Tasks.MockAsanaAPI, for: Nora.Tasks.AsanaAPI)
 Mox.defmock(Nora.Tasks.MockTodoistAPI, for: Nora.Tasks.TodoistAPI)
 Mox.defmock(Nora.Email.MockGmailAPI, for: Nora.Email.GmailAPI)
+Mox.defmock(Nora.Services.MockWeatherAPI, for: Nora.Services.WeatherAPI)
