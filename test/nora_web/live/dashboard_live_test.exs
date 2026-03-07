@@ -32,12 +32,11 @@ defmodule NoraWeb.DashboardLiveTest do
     end
 
     test "renders dashboard with assistant name", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/dashboard")
+      {:ok, _view, html} = live(conn, ~p"/dashboard")
       assert html =~ Nora.Config.assistant_name()
-      assert has_element?(view, "#message-input")
     end
 
-    test "shows conversation history", %{conn: conn, user: user} do
+    test "shows conversation history on chat tab", %{conn: conn, user: user} do
       {:ok, _} =
         Conversations.create_conversation(%{
           user_id: user.id,
@@ -54,13 +53,13 @@ defmodule NoraWeb.DashboardLiveTest do
           content: "How about tacos?"
         })
 
-      {:ok, view, _html} = live(conn, ~p"/dashboard")
+      {:ok, view, _html} = live(conn, ~p"/dashboard?tab=chat")
       assert has_element?(view, "#conversations")
       assert render(view) =~ "What&#39;s for dinner?"
       assert render(view) =~ "How about tacos?"
     end
 
-    test "does not show other users' conversations", %{conn: conn} do
+    test "does not show other users' conversations on chat tab", %{conn: conn} do
       other_user = user_fixture()
 
       {:ok, _} =
@@ -71,11 +70,11 @@ defmodule NoraWeb.DashboardLiveTest do
           content: "Secret message from other user"
         })
 
-      {:ok, _view, html} = live(conn, ~p"/dashboard")
+      {:ok, _view, html} = live(conn, ~p"/dashboard?tab=chat")
       refute html =~ "Secret message from other user"
     end
 
-    test "sends a message and shows response", %{
+    test "sends a message and shows response on chat tab", %{
       conn: conn,
       orchestrator_name: name
     } do
@@ -91,7 +90,7 @@ defmodule NoraWeb.DashboardLiveTest do
       |> expect(:parse_intent, fn _text, _opts -> {:ok, intent} end)
       |> expect(:chat, fn _text, _opts -> {:ok, "Hi there! How can I help?"} end)
 
-      {:ok, view, _html} = live(conn, ~p"/dashboard")
+      {:ok, view, _html} = live(conn, ~p"/dashboard?tab=chat")
 
       # Override the orchestrator name used by the LiveView
       send(view.pid, {:set_orchestrator, name})
@@ -122,7 +121,7 @@ defmodule NoraWeb.DashboardLiveTest do
       |> expect(:parse_intent, fn _text, _opts -> {:ok, intent} end)
       |> expect(:chat, fn _text, _opts -> {:ok, "Got it!"} end)
 
-      {:ok, view, _html} = live(conn, ~p"/dashboard")
+      {:ok, view, _html} = live(conn, ~p"/dashboard?tab=chat")
       send(view.pid, {:set_orchestrator, name})
 
       view
@@ -145,6 +144,7 @@ defmodule NoraWeb.DashboardLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       assert has_element?(view, "#nav-today")
+      assert has_element?(view, "#nav-chat")
       assert has_element?(view, "#nav-meals")
       assert has_element?(view, "#nav-family")
       assert has_element?(view, "#nav-approvals")
@@ -152,8 +152,8 @@ defmodule NoraWeb.DashboardLiveTest do
       assert has_element?(view, "#nav-preferences")
     end
 
-    test "empty state message when no conversations", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/dashboard")
+    test "empty state message when no conversations on chat tab", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/dashboard?tab=chat")
       assert html =~ "No conversations yet"
     end
   end

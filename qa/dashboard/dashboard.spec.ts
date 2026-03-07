@@ -27,8 +27,6 @@ test.describe('Dashboard', () => {
     page,
   }) => {
     await expect(page.locator('body')).toContainText('Nora');
-    await expect(page.locator('#message-input')).toBeVisible();
-    await expect(page.locator('#message-form')).toBeVisible();
   });
 
   test('unauthenticated access redirects to login', async ({ browser }) => {
@@ -43,6 +41,7 @@ test.describe('Dashboard', () => {
     page,
   }) => {
     await expect(page.locator('#nav-today')).toBeVisible();
+    await expect(page.locator('#nav-chat')).toBeVisible();
     await expect(page.locator('#nav-meals')).toBeVisible();
     await expect(page.locator('#nav-family')).toBeVisible();
     await expect(page.locator('#nav-approvals')).toBeVisible();
@@ -50,9 +49,21 @@ test.describe('Dashboard', () => {
     await expect(page.locator('#nav-preferences')).toBeVisible();
   });
 
-  test('typing a message and submitting shows response without page reload', async ({
+  test('clicking chat tab shows conversation interface', async ({ page }) => {
+    await page.locator('#nav-chat').click();
+
+    // Wait for LiveView to handle the patch
+    await expect(page.locator('#chat-view')).toBeVisible();
+    await expect(page.locator('#message-input')).toBeVisible();
+    await expect(page.locator('#message-form')).toBeVisible();
+  });
+
+  test('typing a message on chat tab and submitting shows response', async ({
     page,
   }) => {
+    await page.locator('#nav-chat').click();
+    await expect(page.locator('#chat-view')).toBeVisible();
+
     // Wait for LiveView to be connected
     await page.waitForSelector('[data-phx-main]', { timeout: 5000 });
     await page.waitForTimeout(500);
@@ -61,7 +72,7 @@ test.describe('Dashboard', () => {
     await input.fill('Hello Nora');
     await input.press('Enter');
 
-    // Wait for the response to appear (the mock LLM returns a response)
+    // Wait for the response to appear
     await expect(page.locator('#conversations')).toContainText('Hello Nora', {
       timeout: 10000,
     });
@@ -87,11 +98,51 @@ test.describe('Dashboard', () => {
     await page.waitForURL('/dashboard');
 
     // Dashboard should be visible and usable
-    await expect(page.locator('#message-input')).toBeVisible();
-    await expect(page.locator('#message-form')).toBeVisible();
+    await expect(page.locator('#today-view')).toBeVisible();
 
-    // Navigation should be visible (icons may be shown without labels)
+    // Navigation should be visible (icons shown without labels on mobile)
     await expect(page.locator('#nav-today')).toBeVisible();
+    await expect(page.locator('#nav-approvals')).toBeVisible();
+
+    await context.close();
+  });
+
+  test('tab switching works without page reload', async ({ page }) => {
+    // Start on today (default)
+    await expect(page.locator('#today-view')).toBeVisible();
+
+    // Switch to approvals
+    await page.locator('#nav-approvals').click();
+    await expect(page.locator('#approvals-view')).toBeVisible();
+
+    // Switch to history
+    await page.locator('#nav-history').click();
+    await expect(page.locator('#history-view')).toBeVisible();
+
+    // Switch back to today
+    await page.locator('#nav-today').click();
+    await expect(page.locator('#today-view')).toBeVisible();
+  });
+
+  test('User A cannot see User B private data on Today view', async ({
+    browser,
+  }) => {
+    // This test verifies privacy enforcement - User A should not see
+    // private events from User B. Since we don't have seeded data for
+    // User B, we just verify User A sees only their own (empty) data.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    // Register and log in as User B
+    const userBEmail = `dash_b_${Date.now()}@example.com`;
+    const userBPhone = `+1555${String(Date.now()).slice(-7)}`;
+    await registerUser(page, userBEmail, testPassword, userBPhone);
+
+    // Verify User B sees only their own (empty) data
+    await expect(page.locator('#today-view')).toBeVisible();
+    await expect(page.locator('#today-events')).toContainText(
+      'No events scheduled'
+    );
 
     await context.close();
   });

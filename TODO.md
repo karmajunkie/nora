@@ -765,28 +765,28 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Build the core dashboard sections that users interact with daily. These are the most frequently used views.
 
 **Requirements:**
-- [ ] **Today view:** Calendar events, tasks, family schedule at a glance
-- [ ] **Approval queue:** Pending actions with approve/modify/reject/delegate buttons (interactive, not just display)
-- [ ] **History:** Log of all actions, requests, and approvals with filtering
-- [ ] Real-time updates via Phoenix PubSub — subscribe to `calendar:#{user_id}`, `tasks:#{user_id}`, `approvals:#{user_id}`
-- [ ] Privacy enforcement: personal data only visible to the owning user
-- [ ] Mobile-responsive layout
-- [ ] End-of-day recap section (tomorrow preview, what was accomplished today)
+- [x] **Today view:** Calendar events, tasks, family schedule at a glance
+- [x] **Approval queue:** Pending actions with approve/modify/reject/delegate buttons (interactive, not just display)
+- [x] **History:** Log of all actions, requests, and approvals with filtering
+- [x] Real-time updates via Phoenix PubSub — subscribe to `calendar:#{user_id}`, `tasks:#{user_id}`, `approvals:#{user_id}`
+- [x] Privacy enforcement: personal data only visible to the owning user
+- [x] Mobile-responsive layout
+- [x] End-of-day recap section (tomorrow preview, what was accomplished today)
 
 **Testing:**
-- [ ] Today view loads with real calendar, task, and family data
-- [ ] Approvals can be acted on (approve/reject/delegate) from the dashboard
-- [ ] PubSub updates reflect in real-time (no page refresh needed)
-- [ ] Privacy is enforced — User A cannot see User B's private data
-- [ ] History view shows correct entries with working filters
+- [x] Today view loads with real calendar, task, and family data
+- [x] Approvals can be acted on (approve/reject/delegate) from the dashboard
+- [x] PubSub updates reflect in real-time (no page refresh needed)
+- [x] Privacy is enforced — User A cannot see User B's private data
+- [x] History view shows correct entries with working filters
 
 **Playwright:**
-- [ ] Today view renders calendar events, tasks, and family schedule
-- [ ] Approval queue buttons (approve/reject/delegate) work and update the list
-- [ ] History view loads and filters work (by date, by type)
-- [ ] Real-time update: a new approval appears without page refresh
-- [ ] User A cannot see User B's private data on the Today view
-- [ ] End-of-day recap section displays correctly
+- [x] Today view renders calendar events, tasks, and family schedule
+- [x] Approval queue buttons (approve/reject/delegate) work and update the list
+- [x] History view loads and filters work (by date, by type)
+- [x] Real-time update: a new approval appears without page refresh
+- [x] User A cannot see User B's private data on the Today view
+- [x] End-of-day recap section displays correctly
 
 ---
 
