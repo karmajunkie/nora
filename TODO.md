@@ -665,21 +665,21 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Lightweight bill and subscription tracking. Detects bills from email, monitors subscriptions, tracks due dates. Bills are shared data visible to both users.
 
 **Requirements:**
-- [ ] Implement `Nora.Finance.Agent` as a GenServer
-- [ ] Create `bills` table: `detected_in_user_id`, `payee`, `amount`, `due_date`, `status` (pending/paid/overdue), `source_email_id`, `privacy_tier` (default: shared)
-- [ ] Create `subscriptions` table: `service_name`, `amount`, `frequency` (monthly/annual), `last_charged_date`, `next_renewal_date`, `detected_in_user_id`, `price_history` (jsonb)
-- [ ] Bill detection: subscribe to EmailAgent, use LLM to identify bills and extract amount + due date
-- [ ] Subscription detection: identify recurring charges from email patterns
-- [ ] Price change alerts: "Netflix went up from $15 to $23"
-- [ ] Due date reminders: feed into LifeAdmin queue and morning briefing
-- [ ] Bills visible to both users regardless of which inbox detected them
+- [x] Implement `Nora.Finance.Agent` as a GenServer
+- [x] Create `bills` table: `detected_in_user_id`, `payee`, `amount`, `due_date`, `status` (pending/paid/overdue), `source_email_id`, `privacy_tier` (default: shared)
+- [x] Create `subscriptions` table: `service_name`, `amount`, `frequency` (monthly/annual), `last_charged_date`, `next_renewal_date`, `detected_in_user_id`, `price_history` (jsonb)
+- [x] Bill detection: subscribe to EmailAgent, use LLM to identify bills and extract amount + due date
+- [x] Subscription detection: identify recurring charges from email patterns
+- [x] Price change alerts: "Netflix went up from $15 to $23"
+- [x] Due date reminders: feed into LifeAdmin queue and morning briefing
+- [x] Bills visible to both users regardless of which inbox detected them
 
 **Testing:**
-- [ ] Bills are detected from email receipts/invoices
-- [ ] Due date reminders appear in morning briefing
-- [ ] Subscription price changes trigger alerts
-- [ ] Bills are shared data — both users can see them
-- [ ] Overdue bills are escalated
+- [x] Bills are detected from email receipts/invoices
+- [x] Due date reminders appear in morning briefing
+- [x] Subscription price changes trigger alerts
+- [x] Bills are shared data — both users can see them
+- [x] Overdue bills are escalated
 
 ---
 

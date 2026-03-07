@@ -24,6 +24,7 @@ defmodule Nora.Application do
       Nora.Family.Agent,
       Nora.Meals.Agent,
       Nora.Health.Agent,
+      Nora.Finance.Agent,
       Nora.Orchestrator.Orchestrator,
       # Start to serve requests, typically the last entry
       NoraWeb.Endpoint

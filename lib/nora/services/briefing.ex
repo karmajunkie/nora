@@ -25,6 +25,7 @@ defmodule Nora.Services.Briefing do
   alias Nora.Config
   alias Nora.Email
   alias Nora.Family
+  alias Nora.Finance
   alias Nora.LLM
   alias Nora.Meals
   alias Nora.Tasks
@@ -65,6 +66,7 @@ defmodule Nora.Services.Briefing do
       dinner: fetch_dinner(today),
       family: fetch_family_logistics(today),
       conflicts: fetch_conflicts(today),
+      bills: fetch_bills_due(),
       weather: fetch_weather()
     }
   end
@@ -105,6 +107,10 @@ defmodule Nora.Services.Briefing do
     Family.detect_conflicts(day_name)
   end
 
+  defp fetch_bills_due do
+    Finance.bills_due_soon(7)
+  end
+
   defp fetch_weather do
     "No weather data available"
   end
@@ -121,6 +127,7 @@ defmodule Nora.Services.Briefing do
       build_dinner_section(data.dinner),
       build_family_section(data.family),
       build_conflict_section(data.conflicts),
+      build_bills_section(data.bills),
       build_weather_section(data.weather)
     ]
 
@@ -206,6 +213,18 @@ defmodule Nora.Services.Briefing do
       end)
 
     "SCHEDULE CONFLICTS:\n#{lines}"
+  end
+
+  defp build_bills_section([]), do: ""
+
+  defp build_bills_section(bills) do
+    lines =
+      Enum.map_join(bills, "\n", fn b ->
+        due = if b.due_date, do: " due #{b.due_date}", else: ""
+        "  - #{b.payee}: $#{b.amount}#{due}"
+      end)
+
+    "BILLS DUE:\n#{lines}"
   end
 
   defp build_weather_section("No weather data available"), do: ""
