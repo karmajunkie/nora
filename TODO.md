@@ -615,20 +615,20 @@ Nora becomes proactive and household-aware.
 **Context:** A cross-cutting system that all agents feed into. Captures obligations that aren't urgent yet but will be — the radar for things that need doing.
 
 **Requirements:**
-- [ ] Create `life_admin_items` table: `source_agent`, `description`, `deadline`, `assigned_user_id` (nullable), `status` (pending/in_progress/completed/expired), `escalation_rules` (jsonb), `created_at`, `completed_at`
-- [ ] Implement `Nora.LifeAdmin` context with CRUD operations
-- [ ] Agents can insert items: `LifeAdmin.add_item/1`
-- [ ] Nudge scheduling: Oban job (`Nora.LifeAdmin.NudgeWorker`, every hour) evaluates items and sends reminders at appropriate times
-- [ ] Escalation: items approaching deadline get more frequent/urgent nudges
-- [ ] Completion tracking: items can be marked done via SMS reply or dashboard
-- [ ] Integration points: EmailAgent adds RSVPs, permission slips; FinanceAgent adds bill due dates; SocialAgent adds birthdays; HealthAgent adds appointment reminders
+- [x] Create `life_admin_items` table: `source_agent`, `description`, `deadline`, `assigned_user_id` (nullable), `status` (pending/in_progress/completed/expired), `escalation_rules` (jsonb), `created_at`, `completed_at`
+- [x] Implement `Nora.LifeAdmin` context with CRUD operations
+- [x] Agents can insert items: `LifeAdmin.add_item/1`
+- [x] Nudge scheduling: Oban job (`Nora.LifeAdmin.NudgeWorker`, every hour) evaluates items and sends reminders at appropriate times
+- [x] Escalation: items approaching deadline get more frequent/urgent nudges
+- [x] Completion tracking: items can be marked done via SMS reply or dashboard
+- [x] Integration points: EmailAgent adds RSVPs, permission slips; FinanceAgent adds bill due dates; SocialAgent adds birthdays; HealthAgent adds appointment reminders
 
 **Testing:**
-- [ ] Items can be added by any agent
-- [ ] Nudges are sent at appropriate intervals before deadline
-- [ ] Escalation increases urgency as deadline approaches
-- [ ] Completed items are marked and no longer nudge
-- [ ] Items appear on the LiveView dashboard
+- [x] Items can be added by any agent
+- [x] Nudges are sent at appropriate intervals before deadline
+- [x] Escalation increases urgency as deadline approaches
+- [x] Completed items are marked and no longer nudge
+- [x] Items appear on the LiveView dashboard
 
 ---
 
