@@ -714,25 +714,25 @@ Health, finances, social, and routines round out Nora's capabilities.
 **Context:** Supports family routines (morning checklists, weekly rhythms) and personal habit tracking (exercise goals, etc.) with smart backoff to avoid nagging.
 
 **Requirements:**
-- [ ] Implement `Nora.Routines.Agent` as a GenServer
-- [ ] Create `routines` table: `name`, `schedule` (cron-like or day/time), `checklist_items` (jsonb), `assigned_users` (jsonb), `active` (boolean)
-- [ ] Create `habits` table: `user_id`, `name`, `goal_frequency` (e.g., "3x/week"), `current_streak`, `best_streak`, `active`, `backoff_count` (int)
-- [ ] Create `habit_entries` table: `habit_id`, `date`, `completed` (boolean), `notes`
-- [ ] Routine SMS: send checklist at the configured time ("Kids' lunches packed? Backpacks ready?")
-- [ ] Habit check-ins: light SMS accountability ("Did you get that walk in today? Reply Y/N")
-- [ ] Weekly habit summaries: "You hit your walking goal 3 of the last 4 weeks"
-- [ ] Smart backoff: if check-ins ignored 5x consecutively, ask "Want me to pause reminders?"
-- [ ] If user says yes to pause, set `active: false` until they re-enable
-- [ ] Streak tracking and display on dashboard
+- [x] Implement `Nora.Routines.Agent` as a GenServer
+- [x] Create `routines` table: `name`, `schedule` (cron-like or day/time), `checklist_items` (jsonb), `assigned_users` (jsonb), `active` (boolean)
+- [x] Create `habits` table: `user_id`, `name`, `goal_frequency` (e.g., "3x/week"), `current_streak`, `best_streak`, `active`, `backoff_count` (int)
+- [x] Create `habit_entries` table: `habit_id`, `date`, `completed` (boolean), `notes`
+- [x] Routine SMS: send checklist at the configured time ("Kids' lunches packed? Backpacks ready?")
+- [x] Habit check-ins: light SMS accountability ("Did you get that walk in today? Reply Y/N")
+- [x] Weekly habit summaries: "You hit your walking goal 3 of the last 4 weeks"
+- [x] Smart backoff: if check-ins ignored 5x consecutively, ask "Want me to pause reminders?"
+- [x] If user says yes to pause, set `active: false` until they re-enable
+- [x] Streak tracking and display on dashboard
 
 **Testing:**
-- [ ] Routine SMS sends at the configured time with the correct checklist
-- [ ] Habit check-in records Y/N responses correctly
-- [ ] Streak calculation is correct (consecutive completions)
-- [ ] Backoff triggers after 5 ignored check-ins
-- [ ] Pause request sets habit to inactive
-- [ ] Weekly summary correctly reports completion rate
-- [ ] Habits are private (per-user)
+- [x] Routine SMS sends at the configured time with the correct checklist
+- [x] Habit check-in records Y/N responses correctly
+- [x] Streak calculation is correct (consecutive completions)
+- [x] Backoff triggers after 5 ignored check-ins
+- [x] Pause request sets habit to inactive
+- [x] Weekly summary correctly reports completion rate
+- [x] Habits are private (per-user)
 
 ---
 

@@ -96,7 +96,8 @@ config :nora, Oban,
     email: 5,
     briefing: 5,
     life_admin: 5,
-    health: 5
+    health: 5,
+    routines: 5
   ]
 
 # Import environment specific config. This must remain at the bottom
