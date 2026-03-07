@@ -474,23 +474,23 @@ Nora becomes proactive and household-aware.
 **Context:** Build the classification pipeline that assigns tiers to emails. VIP senders and cached senders skip the LLM. Unknown senders are classified by the fast/cheap triage LLM. Tier 1 triggers immediate SMS.
 
 **Requirements:**
-- [ ] Triage pipeline: for each new email -> check VIP list -> check sender cache -> LLM classification (triage model) -> store tier
-- [ ] VIP sender emails are always Tier 1 or 2 regardless of content
-- [ ] Known newsletter/spam senders in the cache skip LLM entirely (classified as Tier 3 or ignored)
-- [ ] Use the triage LLM model (`Config.llm_triage_provider/0`) for classification — cheaper than the full model
-- [ ] Gmail category pre-filter: use Google's own labels (Promotions, Social, Updates) as a first pass
-- [ ] Tier 1 handling: immediately send SMS alert to the user
-- [ ] Tier 2 handling: flag for inclusion in morning briefing
-- [ ] Update sender cache after each classification
-- [ ] Privacy: email content stays private to the owning user
+- [x] Triage pipeline: for each new email -> check VIP list -> check sender cache -> LLM classification (triage model) -> store tier
+- [x] VIP sender emails are always Tier 1 or 2 regardless of content
+- [x] Known newsletter/spam senders in the cache skip LLM entirely (classified as Tier 3 or ignored)
+- [x] Use the triage LLM model (`Config.llm_triage_provider/0`) for classification — cheaper than the full model
+- [x] Gmail category pre-filter: use Google's own labels (Promotions, Social, Updates) as a first pass
+- [x] Tier 1 handling: immediately send SMS alert to the user
+- [x] Tier 2 handling: flag for inclusion in morning briefing
+- [x] Update sender cache after each classification
+- [x] Privacy: email content stays private to the owning user
 
 **Testing:**
-- [ ] VIP sender emails are classified as Tier 1
-- [ ] Tier 1 emails trigger immediate SMS (mock SMS provider)
-- [ ] Known newsletter senders in cache skip LLM classification (cached as Tier 3)
-- [ ] Unknown senders are classified via the triage LLM (mock LLM)
-- [ ] Email content is never exposed to the non-owning user
-- [ ] Sender cache is updated after classification
+- [x] VIP sender emails are classified as Tier 1
+- [x] Tier 1 emails trigger immediate SMS (mock SMS provider)
+- [x] Known newsletter senders in cache skip LLM classification (cached as Tier 3)
+- [x] Unknown senders are classified via the triage LLM (mock LLM)
+- [x] Email content is never exposed to the non-owning user
+- [x] Sender cache is updated after classification
 
 ---
 

@@ -11,6 +11,7 @@ defmodule Nora.Email.Agent do
 
   alias Nora.Email
   alias Nora.Email.SenderCache
+  alias Nora.Email.Triage
   alias Nora.Email.VIP
 
   require Logger
@@ -36,12 +37,25 @@ defmodule Nora.Email.Agent do
   @doc """
   Fetch new emails from Gmail for a user.
 
-  Fetches message list, then gets details for each new message
-  and stores them locally. Returns `{:ok, count}` of new emails.
+  Fetches message list, then gets details for each new message,
+  stores them locally, and runs triage classification on each.
+  Returns `{:ok, count}` of new emails.
   """
   @spec fetch_emails(integer()) :: {:ok, non_neg_integer()} | {:error, term()}
   def fetch_emails(user_id) do
     GenServer.call(__MODULE__, {:fetch_emails, user_id}, 30_000)
+  end
+
+  @doc """
+  Run the triage pipeline on a single email message.
+
+  Classifies the email by tier (VIP check, cache, Gmail labels, LLM)
+  and triggers tier-specific actions (e.g., SMS for Tier 1).
+  """
+  @spec triage_email(Nora.Accounts.User.t(), Email.Message.t()) ::
+          {:ok, Email.Message.t()} | {:error, term()}
+  def triage_email(user, message) do
+    Triage.classify(user, message)
   end
 
   @doc """
@@ -123,7 +137,8 @@ defmodule Nora.Email.Agent do
   defp do_fetch_emails(user_id) do
     with {:ok, oauth_token} <- get_google_token(user_id),
          {:ok, message_list} <- fetch_message_list(oauth_token.access_token, user_id) do
-      count = process_messages(user_id, oauth_token.access_token, message_list)
+      user = Nora.Accounts.get_user!(user_id)
+      count = process_messages(user, oauth_token.access_token, message_list)
       {:ok, count}
     end
   end
@@ -142,24 +157,28 @@ defmodule Nora.Email.Agent do
     gmail_api().list_messages(access_token, q: query)
   end
 
-  defp process_messages(user_id, access_token, message_list) do
+  defp process_messages(user, access_token, message_list) do
     message_list
     |> Enum.reduce(0, fn %{"id" => gmail_id}, count ->
-      if Email.get_message_by_gmail_id(user_id, gmail_id) do
+      if Email.get_message_by_gmail_id(user.id, gmail_id) do
         count
       else
-        count + fetch_and_store(user_id, access_token, gmail_id)
+        count + fetch_and_store(user, access_token, gmail_id)
       end
     end)
   end
 
-  defp fetch_and_store(user_id, access_token, gmail_id) do
+  defp fetch_and_store(user, access_token, gmail_id) do
     with {:ok, detail} <- gmail_api().get_message(access_token, gmail_id),
-         {:ok, _msg} <- Email.upsert_from_gmail(user_id, detail) do
+         {:ok, msg} <- Email.upsert_from_gmail(user.id, detail),
+         {:ok, _triaged} <- Triage.classify(user, msg) do
       1
     else
       {:error, reason} ->
-        Logger.warning("Failed to fetch/store Gmail message #{gmail_id}: #{inspect(reason)}")
+        Logger.warning(
+          "Failed to fetch/store/triage Gmail message #{gmail_id}: #{inspect(reason)}"
+        )
+
         0
     end
   end

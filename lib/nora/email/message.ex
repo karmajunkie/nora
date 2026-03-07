@@ -24,6 +24,7 @@ defmodule Nora.Email.Message do
     field :subject, :string
     field :snippet, :string
     field :tier, Ecto.Enum, values: [:"1", :"2", :"3", :ignored]
+    field :label_ids, {:array, :string}, default: []
     field :action_items, :map, default: %{}
     field :needs_reply, :boolean, default: false
     field :last_reply_at, :utc_datetime
@@ -33,7 +34,7 @@ defmodule Nora.Email.Message do
   end
 
   @required_fields ~w(user_id gmail_id from)a
-  @optional_fields ~w(to subject snippet tier action_items needs_reply last_reply_at processed_at)a
+  @optional_fields ~w(to subject snippet tier label_ids action_items needs_reply last_reply_at processed_at)a
 
   @doc """
   Changeset for creating or updating an email message.

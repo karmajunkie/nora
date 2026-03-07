@@ -6,11 +6,13 @@ defmodule Nora.Email.AgentTest do
 
   alias Nora.Email
   alias Nora.Email.Agent, as: EmailAgent
+  alias Nora.Email.SenderCache
 
   setup :set_mox_global
   setup :verify_on_exit!
 
   setup do
+    SenderCache.clear()
     user = user_fixture()
 
     {:ok, _token} =
@@ -68,6 +70,10 @@ defmodule Nora.Email.AgentTest do
          }}
       end)
 
+      # Triage runs on each new email — mock the LLM classification
+      Nora.LLM.MockProvider
+      |> expect(:chat, 2, fn _prompt, _opts -> {:ok, "2"} end)
+
       assert {:ok, 2} = EmailAgent.fetch_emails(user.id)
 
       messages = Email.list_messages(user.id)
@@ -94,6 +100,10 @@ defmodule Nora.Email.AgentTest do
            }
          }}
       end)
+
+      # Triage runs on the new email
+      Nora.LLM.MockProvider
+      |> expect(:chat, fn _prompt, _opts -> {:ok, "3"} end)
 
       assert {:ok, 1} = EmailAgent.fetch_emails(user.id)
     end

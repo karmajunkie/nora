@@ -73,7 +73,8 @@ defmodule Nora.Email do
           from: extract_header(gmail_data, "From"),
           to: extract_header(gmail_data, "To"),
           subject: extract_header(gmail_data, "Subject"),
-          snippet: gmail_data["snippet"]
+          snippet: gmail_data["snippet"],
+          label_ids: gmail_data["labelIds"] || []
         }
 
         create_message(attrs)

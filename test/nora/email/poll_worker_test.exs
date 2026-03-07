@@ -41,6 +41,10 @@ defmodule Nora.Email.PollWorkerTest do
          }}
       end)
 
+      # Triage runs on each new email
+      Nora.LLM.MockProvider
+      |> expect(:chat, fn _prompt, _opts -> {:ok, "3"} end)
+
       assert :ok = perform_job(PollWorker, %{user_id: user.id})
 
       messages = Email.list_messages(user.id)
@@ -67,6 +71,10 @@ defmodule Nora.Email.PollWorkerTest do
            }
          }}
       end)
+
+      # Triage runs on the new email
+      Nora.LLM.MockProvider
+      |> expect(:chat, fn _prompt, _opts -> {:ok, "3"} end)
 
       assert :ok = perform_job(PollWorker, %{user_id: user.id})
 
